@@ -3,4 +3,7 @@ cmake_minimum_required(VERSION 3.22)
 project(simprod)
 
 # Main executable
-add_executable(simprod src/simprod.c)
+add_executable(simprod
+    src/simprod.c
+    src/timeline.h
+    src/timeline.c)

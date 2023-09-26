@@ -1,0 +1,33 @@
+#include "timeline.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+// Creation
+// --------
+
+struct Timeline* create_timeline(unsigned int num_future_timesteps,
+                                 const int* future_durations) {
+  struct Timeline* timeline = malloc(sizeof(struct Timeline));
+  timeline->num_future_timesteps = num_future_timesteps;
+  memcpy(timeline->future_durations, future_durations, num_future_timesteps);
+  return timeline;
+}
+
+// Destruction
+// -----------
+
+void delete_timeline(struct Timeline** timeline) {
+  free(*timeline);
+  *timeline = NULL;
+}
+
+// Accessors
+// ---------
+
+void print_timeline(const struct Timeline* timeline) {
+  printf("A timeline of %d future timestep%s\n",
+         timeline->num_future_timesteps,
+         timeline->num_future_timesteps > 1 ? "s" : "");
+}
