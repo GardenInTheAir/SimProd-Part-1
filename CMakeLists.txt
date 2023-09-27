@@ -1,8 +1,16 @@
 # Global parameters
+# -----------------
+
 cmake_minimum_required(VERSION 3.22)
 project(simprod)
+enable_testing()
+set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+set(CMAKE_C_FLAGS " -lm")
+set(CMAKE_EXE_LINKER_FLAGS " -lm")
 
 # Main executable
+# ---------------
+
 add_executable(simprod
     src/component/link.h
     src/component/link.c
@@ -15,3 +23,23 @@ add_executable(simprod
     src/timeline.c)
 target_include_directories(simprod
     PRIVATE src)
+
+# Check library
+# -------------
+
+# Generate "config.h" from "cmake/config.h.cmake"
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/cmake/config.h.in
+  ${CMAKE_CURRENT_BINARY_DIR}/config.h)
+include_directories(BEFORE ${CMAKE_CURRENT_BINARY_DIR})
+add_definitions(-DHAVE_CONFIG_H)
+set(CONFIG_HEADER ${CMAKE_CURRENT_BINARY_DIR}/config.h)
+# Find library
+include(cmake/FindCheck.cmake)
+find_package(Check REQUIRED)
+include_directories(${CHECK_INCLUDE_DIRS})
+link_directories(${CHECK_LIBRARY_DIRS})
+# Add test executable
+add_executable(test_timeline
+    src/test_timeline.c)
+target_link_libraries(test_timeline
+    ${CHECK_LIBRARIES})
