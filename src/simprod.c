@@ -1,18 +1,29 @@
 #include <stdio.h>
 
-#include "zone.h"
+#include "link.h"
 #include "timeline.h"
 #include "unit.h"
+#include "zone.h"
 
 int main(void) {
   unsigned int num_future_timesteps = 3;
   int durations[] = {10, 30, 60};
   mw expected_demands[] = {5.0, 10.0, 8.0};
+
   struct Timeline* timeline = timeline_create(num_future_timesteps, durations);
   timeline_print(timeline);
-  struct Zone* zone = zone_create("Z", timeline, expected_demands);
-  zone_print(zone);
-  zone_delete(&zone);
+
+  struct Zone* zone1 = zone_create("Z1", timeline, expected_demands);
+  struct Zone* zone2 = zone_create("Z2", timeline, expected_demands);
+  zone_print(zone1);
+  zone_print(zone2);
+
+  struct Link* link = link_create("Z1->Z2", timeline, zone1, zone2);
+  link_print(link);
+
+  link_delete(&link);
+  zone_delete(&zone1);
+  zone_delete(&zone2);
   timeline_delete(&timeline);
   return 0;
 }

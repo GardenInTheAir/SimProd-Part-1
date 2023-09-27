@@ -1,12 +1,11 @@
 #ifndef ZONE_H
 #define ZONE_H
 
+#include "constants.h"
 #include "unit.h"
 
 // Type
 // ----
-
-#define ID_MAX_LENGTH 20
 
 struct Zone {
   // The identifier of the zone

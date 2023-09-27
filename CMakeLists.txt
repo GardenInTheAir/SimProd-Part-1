@@ -4,6 +4,8 @@ project(simprod)
 
 # Main executable
 add_executable(simprod
+    src/link.h
+    src/link.c
     src/simprod.c
     src/timeline.h
     src/timeline.c
