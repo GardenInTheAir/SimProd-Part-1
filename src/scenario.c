@@ -8,19 +8,16 @@
 // Creation
 // --------
 
-struct Scenario* scenario_create(const struct Timeline* timeline) {
-  struct Scenario* scenario = malloc(sizeof(struct Scenario));
+void scenario_initialize(struct Scenario* scenario,
+                         const struct Timeline* timeline) {
   timeline_copy(scenario->timeline, timeline);
-  return scenario;
 }
 
 // Destruction
 // -----------
 
-void scenario_delete(struct Scenario** scenario) {
-  free((*scenario)->timeline);
-  free(*scenario);
-  *scenario = NULL;
+void scenario_free(struct Scenario* scenario) {
+  free(scenario->timeline);
 }
 
 // Accessors

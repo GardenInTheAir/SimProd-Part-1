@@ -25,13 +25,14 @@ int main(void) {
   link_initialize(&link, "Z1->Z2", &timeline, &zone1, &zone2);
   link_print(&link);
 
-  struct Scenario* scenario = scenario_create(&timeline);
-  scenario_print(scenario);
+  struct Scenario scenario;
+  scenario_initialize(&scenario, &timeline);
+  scenario_print(&scenario);
 
   link_free(&link);
   zone_free(&zone1);
   zone_free(&zone2);
   timeline_free(&timeline);
-  scenario_delete(&scenario);
+  scenario_free(&scenario);
   return 0;
 }
