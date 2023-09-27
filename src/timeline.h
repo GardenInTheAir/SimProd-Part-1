@@ -28,7 +28,7 @@ struct Timeline* create_timeline(unsigned int num_future_timesteps,
 // -----------
 
 /**
- * Deletes a given timeline
+ * Deletes a timeline
  *
  * @param timeline  The timeline to delete
  */
