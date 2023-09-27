@@ -18,6 +18,11 @@ struct Timeline* timeline_create(unsigned int num_future_timesteps,
   return timeline;
 }
 
+struct Timeline* timeline_copy(const struct Timeline* timeline) {
+  return timeline_create(timeline->num_future_timesteps,
+                         timeline->future_durations);
+}
+
 // Destruction
 // -----------
 

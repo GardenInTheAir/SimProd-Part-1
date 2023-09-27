@@ -8,6 +8,8 @@ add_executable(simprod
     src/component/link.c
     src/component/zone.h
     src/component/zone.c
+    src/scenario.c
+    src/scenario.h
     src/simprod.c
     src/timeline.h
     src/timeline.c)

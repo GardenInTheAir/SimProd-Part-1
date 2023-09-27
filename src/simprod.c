@@ -2,6 +2,7 @@
 
 #include "component/link.h"
 #include "component/zone.h"
+#include "scenario.h"
 #include "timeline.h"
 #include "unit.h"
 
@@ -21,9 +22,13 @@ int main(void) {
   struct Link* link = link_create("Z1->Z2", timeline, zone1, zone2);
   link_print(link);
 
+  struct Scenario* scenario = scenario_create(timeline);
+  scenario_print(scenario);
+
   link_delete(&link);
   zone_delete(&zone1);
   zone_delete(&zone2);
   timeline_delete(&timeline);
+  scenario_delete(&scenario);
   return 0;
 }

@@ -24,6 +24,14 @@ struct Timeline {
 struct Timeline* timeline_create(unsigned int num_future_timesteps,
                                  const int* future_durations);
 
+/**
+ * Copies a timeline
+ *
+ * @param timeline  The timeline to copy
+ * @return          The copy
+ */
+struct Timeline* timeline_copy(const struct Timeline* timeline);
+
 // Destruction
 // -----------
 
