@@ -9,26 +9,27 @@ struct Scenario {
   struct Timeline* timeline;
 };
 
-// Creation
-// --------
+// Initialization
+// --------------
 
 /**
- * Creates a scenario
+ * Initializes a scenario
  *
+ * @param scenario  The scenario
  * @param timeline  The reference timeline
- * @return          The resulting scenario
  */
-struct Scenario* scenario_create(const struct Timeline* timeline);
+void scenario_initialize(struct Scenario* scenario,
+                         const struct Timeline* timeline);
 
 // Destruction
 // -----------
 
 /**
- * Deletes a scenario
+ * Frees a scenario
  *
  * @param scenario  The scenario to delete
  */
-void scenario_delete(struct Scenario** scenario);
+void scenario_free(struct Scenario* scenario);
 
 // Accessors
 // ---------

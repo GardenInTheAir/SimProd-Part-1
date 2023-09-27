@@ -9,24 +9,22 @@
 // Creation
 // --------
 
-struct Link* link_create(const char* id,
-                         const struct Timeline* timeline,
-                         const struct Zone* source,
-                         const struct Zone* target) {
-  struct Link* link = malloc(sizeof(struct Link));
+void link_initialize(struct Link* link,
+                     const char* id,
+                     const struct Timeline* timeline,
+                     const struct Zone* source,
+                     const struct Zone* target) {
   strncpy(link->id, id, ID_MAX_LENGTH);
   link->timeline = timeline;
   link->source = source;
   link->target = target;
-  return link;
 }
 
 // Destruction
 // -----------
 
-void link_delete(struct Link** link) {
-  free(*link);
-  *link = NULL;
+void link_free(struct Link* link) {
+  free(link);
 }
 
 // Accessors

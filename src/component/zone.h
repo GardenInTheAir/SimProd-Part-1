@@ -16,30 +16,31 @@ struct Zone {
   mw* expected_demands;
 };
 
-// Creation
-// --------
+// Initialization
+// --------------
 
 /**
- * Creates a zone
+ * Initializes a zone
  *
+ * @param zone              The zone to initialize
  * @param id                The identifier of the zone
  * @param timeline          The reference timeline of the zone
  * @param expected_demands  The expected demand in the zone for each time step
- * @return                  The resulting zone
  */
-struct Zone* zone_create(const char* id,
-                         const struct Timeline* timeline,
-                         const mw* expected_demands);
+void zone_initialize(struct Zone* zone,
+                     const char* id,
+                     const struct Timeline* timeline,
+                     const mw* expected_demands);
 
 // Destruction
 // -----------
 
 /**
- * Deletes a zone
+ * Frees a zone
  *
- * @param zone  The zone to delete
+ * @param zone  The zone to free
  */
-void zone_delete(struct Zone** zone);
+void zone_free(struct Zone* zone);
 
 // Accessors
 // ---------
