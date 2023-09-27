@@ -18,32 +18,33 @@ struct Link {
   const struct Zone* target;
 };
 
-// Creation
-// --------
+// Initialization
+// --------------
 
 /**
- * Creates a link
+ * Initializes a link
  *
+ * @param link      The link to initialize
  * @param id        The identifier of the link
  * @param timeline  The reference timeline of the link
  * @param source    The source zone of the link
  * @param target    The source zone of the link
- * @return          The resulting link
  */
-struct Link* link_create(const char* id,
-                         const struct Timeline* timeline,
-                         const struct Zone* source,
-                         const struct Zone* target);
+void link_initialize(struct Link* link,
+                     const char* id,
+                     const struct Timeline* timeline,
+                     const struct Zone* source,
+                     const struct Zone* target);
 
 // Destruction
 // -----------
 
 /**
- * Deletes a link
+ * Frees a link
  *
- * @param link  The link to delete
+ * @param link  The link to free
  */
-void link_delete(struct Link** link);
+void link_free(struct Link* link);
 
 // Accessors
 // ---------
