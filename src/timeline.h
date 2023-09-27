@@ -11,36 +11,37 @@ struct Timeline {
   int* future_durations;
 };
 
-// Creation
-// --------
+// Initialization
+// --------------
 
 /**
- * Creates a timeline
+ * Initializes a timeline
  *
+ * @param timeline              The timeline to initialize
  * @param num_future_timesteps  The number of future timesteps
  * @param future_durations      The duration of each future timesteps
- * @return                      The resulting timeline
  */
-struct Timeline* timeline_create(unsigned int num_future_timesteps,
-                                 const int* future_durations);
+void timeline_initialize(struct Timeline* timeline,
+                         unsigned int num_future_timesteps,
+                         const int* future_durations);
 
 /**
- * Copies a timeline
+ * Initializes a timeline from another one
  *
- * @param timeline  The timeline to copy
- * @return          The copy
+ * @param dest  The destination timeline
+ * @param src   The source timeline
  */
-struct Timeline* timeline_copy(const struct Timeline* timeline);
+void timeline_copy(struct Timeline* dest, const struct Timeline* src);
 
 // Destruction
 // -----------
 
 /**
- * Deletes a timeline
+ * Frees a timeline
  *
  * @param timeline  The timeline to delete
  */
-void timeline_delete(struct Timeline** timeline);
+void timeline_free(struct Timeline* timeline);
 
 // Accessors
 // ---------

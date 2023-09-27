@@ -10,7 +10,7 @@
 
 struct Scenario* scenario_create(const struct Timeline* timeline) {
   struct Scenario* scenario = malloc(sizeof(struct Scenario));
-  scenario->timeline = timeline_copy(timeline);
+  timeline_copy(scenario->timeline, timeline);
   return scenario;
 }
 

@@ -7,29 +7,25 @@
 // Creation
 // --------
 
-struct Timeline* timeline_create(unsigned int num_future_timesteps,
-                                 const int* future_durations) {
-  struct Timeline* timeline = malloc(sizeof(struct Timeline));
+void timeline_initialize(struct Timeline* timeline,
+                         unsigned int num_future_timesteps,
+                         const int* future_durations) {
   timeline->num_future_timesteps = num_future_timesteps;
   timeline->future_durations = malloc(num_future_timesteps * sizeof(int));
   memcpy(timeline->future_durations,
          future_durations,
          num_future_timesteps * sizeof(int));
-  return timeline;
 }
 
-struct Timeline* timeline_copy(const struct Timeline* timeline) {
-  return timeline_create(timeline->num_future_timesteps,
-                         timeline->future_durations);
+void timeline_copy(struct Timeline* dest, const struct Timeline* src) {
+  timeline_initialize(dest, src->num_future_timesteps, src->future_durations);
 }
 
 // Destruction
 // -----------
 
-void timeline_delete(struct Timeline** timeline) {
-  free((*timeline)->future_durations);
-  free(*timeline);
-  *timeline = NULL;
+void timeline_free(struct Timeline* timeline) {
+  free(timeline->future_durations);
 }
 
 // Accessors
