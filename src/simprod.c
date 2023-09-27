@@ -1,6 +1,6 @@
 #include <stdio.h>
 
-#include "network.h"
+#include "zone.h"
 #include "timeline.h"
 #include "unit.h"
 
@@ -10,9 +10,9 @@ int main(void) {
   mw expected_demands[] = {5.0, 10.0, 8.0};
   struct Timeline* timeline = create_timeline(num_future_timesteps, durations);
   print_timeline(timeline);
-  struct Network* network = create_network(timeline, expected_demands);
-  print_network(network);
-  delete_network(&network);
+  struct Zone* zone = zone_create("Z", timeline, expected_demands);
+  zone_print(zone);
+  zone_delete(&zone);
   delete_timeline(&timeline);
   return 0;
 }

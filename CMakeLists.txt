@@ -5,7 +5,7 @@ project(simprod)
 # Main executable
 add_executable(simprod
     src/simprod.c
-    src/network.h
-    src/network.c
     src/timeline.h
-    src/timeline.c)
+    src/timeline.c
+    src/zone.h
+    src/zone.c)
