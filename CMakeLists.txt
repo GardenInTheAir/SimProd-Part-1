@@ -4,10 +4,12 @@ project(simprod)
 
 # Main executable
 add_executable(simprod
-    src/link.h
-    src/link.c
+    src/component/link.h
+    src/component/link.c
+    src/component/zone.h
+    src/component/zone.c
     src/simprod.c
     src/timeline.h
-    src/timeline.c
-    src/zone.h
-    src/zone.c)
+    src/timeline.c)
+target_include_directories(simprod
+    PRIVATE src)

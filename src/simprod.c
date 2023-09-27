@@ -1,9 +1,9 @@
 #include <stdio.h>
 
-#include "link.h"
+#include "component/link.h"
+#include "component/zone.h"
 #include "timeline.h"
 #include "unit.h"
-#include "zone.h"
 
 int main(void) {
   unsigned int num_future_timesteps = 3;
