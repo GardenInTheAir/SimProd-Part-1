@@ -35,7 +35,8 @@ set(CONFIG_HEADER ${CMAKE_CURRENT_BINARY_DIR}/config.h)
 include(cmake/FindCheck.cmake)
 include_directories(${CHECK_INCLUDE_DIRS})
 link_directories(${CHECK_LIBRARY_DIRS})
-# Add test executable
+
+# Add test executables
 add_executable(test_timeline
     src/timeline.c
     src/timeline.h
@@ -45,4 +46,19 @@ target_link_libraries(test_timeline
     ${CHECK_LIBRARIES}
     m
     subunit)
+add_executable(test_zone
+    src/component/test_zone.c
+    src/component/zone.c
+    src/component/zone.h
+    src/timeline.c
+    src/timeline.h)
+target_include_directories(test_zone
+    PRIVATE src)
+target_link_libraries(test_zone
+    ${CHECK_LIBRARY}
+    ${CHECK_LIBRARIES}
+    m
+    subunit)
+
 add_test(NAME test_timeline COMMAND test_timeline)
+add_test(NAME test_zone COMMAND test_zone)
