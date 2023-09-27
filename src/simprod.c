@@ -8,11 +8,11 @@ int main(void) {
   unsigned int num_future_timesteps = 3;
   int durations[] = {10, 30, 60};
   mw expected_demands[] = {5.0, 10.0, 8.0};
-  struct Timeline* timeline = create_timeline(num_future_timesteps, durations);
-  print_timeline(timeline);
+  struct Timeline* timeline = timeline_create(num_future_timesteps, durations);
+  timeline_print(timeline);
   struct Zone* zone = zone_create("Z", timeline, expected_demands);
   zone_print(zone);
   zone_delete(&zone);
-  delete_timeline(&timeline);
+  timeline_delete(&timeline);
   return 0;
 }

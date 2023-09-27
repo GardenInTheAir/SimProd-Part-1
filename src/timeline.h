@@ -21,7 +21,7 @@ struct Timeline {
  * @param future_durations      The duration of each future timesteps
  * @return                      The resulting timeline
  */
-struct Timeline* create_timeline(unsigned int num_future_timesteps,
+struct Timeline* timeline_create(unsigned int num_future_timesteps,
                                  const int* future_durations);
 
 // Destruction
@@ -32,7 +32,7 @@ struct Timeline* create_timeline(unsigned int num_future_timesteps,
  *
  * @param timeline  The timeline to delete
  */
-void delete_timeline(struct Timeline** timeline);
+void timeline_delete(struct Timeline** timeline);
 
 // Accessors
 // ---------
@@ -42,6 +42,6 @@ void delete_timeline(struct Timeline** timeline);
  *
  * @param timeline  The timeline to print
  */
-void print_timeline(const struct Timeline* timeline);
+void timeline_print(const struct Timeline* timeline);
 
 #endif

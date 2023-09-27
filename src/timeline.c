@@ -7,7 +7,7 @@
 // Creation
 // --------
 
-struct Timeline* create_timeline(unsigned int num_future_timesteps,
+struct Timeline* timeline_create(unsigned int num_future_timesteps,
                                  const int* future_durations) {
   struct Timeline* timeline = malloc(sizeof(struct Timeline));
   timeline->num_future_timesteps = num_future_timesteps;
@@ -21,7 +21,7 @@ struct Timeline* create_timeline(unsigned int num_future_timesteps,
 // Destruction
 // -----------
 
-void delete_timeline(struct Timeline** timeline) {
+void timeline_delete(struct Timeline** timeline) {
   free((*timeline)->future_durations);
   free(*timeline);
   *timeline = NULL;
@@ -30,7 +30,7 @@ void delete_timeline(struct Timeline** timeline) {
 // Accessors
 // ---------
 
-void print_timeline(const struct Timeline* timeline) {
+void timeline_print(const struct Timeline* timeline) {
   printf("A timeline of %d future timesteps with durations ",
          timeline->num_future_timesteps);
   for (int t = 0; t < timeline->num_future_timesteps; ++t) {
