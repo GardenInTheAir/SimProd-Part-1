@@ -9,26 +9,23 @@
 // Creation
 // --------
 
-struct Zone* zone_create(const char* id,
-                         const struct Timeline* timeline,
-                         const mw* expected_demands) {
-  struct Zone* zone = malloc(sizeof(struct Zone));
+void zone_initialize(struct Zone* zone,
+                     const char* id,
+                     const struct Timeline* timeline,
+                     const mw* expected_demands) {
   strncpy(zone->id, id, ID_MAX_LENGTH);
   zone->timeline = timeline;
   zone->expected_demands = malloc(sizeof(mw));
   memcpy(zone->expected_demands,
          expected_demands,
          timeline->num_future_timesteps * sizeof(mw));
-  return zone;
 }
 
 // Destruction
 // -----------
 
-void zone_delete(struct Zone** zone) {
-  free((*zone)->expected_demands);
-  free(*zone);
-  *zone = NULL;
+void zone_free(struct Zone* zone) {
+  free(zone->expected_demands);
 }
 
 // Accessors

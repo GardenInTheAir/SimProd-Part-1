@@ -15,20 +15,21 @@ int main(void) {
   timeline_initialize(&timeline, num_future_timesteps, durations);
   timeline_print(&timeline);
 
-  struct Zone* zone1 = zone_create("Z1", &timeline, expected_demands);
-  struct Zone* zone2 = zone_create("Z2", &timeline, expected_demands);
-  zone_print(zone1);
-  zone_print(zone2);
+  struct Zone zone1, zone2;
+  zone_initialize(&zone1, "Z1", &timeline, expected_demands);
+  zone_initialize(&zone2, "Z2", &timeline, expected_demands);
+  zone_print(&zone1);
+  zone_print(&zone2);
 
-  struct Link* link = link_create("Z1->Z2", &timeline, zone1, zone2);
+  struct Link* link = link_create("Z1->Z2", &timeline, &zone1, &zone2);
   link_print(link);
 
   struct Scenario* scenario = scenario_create(&timeline);
   scenario_print(scenario);
 
   link_delete(&link);
-  zone_delete(&zone1);
-  zone_delete(&zone2);
+  zone_free(&zone1);
+  zone_free(&zone2);
   timeline_free(&timeline);
   scenario_delete(&scenario);
   return 0;
