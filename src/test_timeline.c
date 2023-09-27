@@ -4,7 +4,7 @@
 
 #include <check.h>
 
-START_TEST(test_timeline_creation) {
+START_TEST(test_timeline_initialization) {
   int durations[] = {10, 30, 60};
   struct Timeline timeline;
   timeline_initialize(&timeline, 3, durations);
@@ -17,8 +17,8 @@ Suite* timeline_suite(void) {
   Suite* s;
   TCase* tc_core;
   s = suite_create("Timeline");
-  tc_core = tcase_create("Core");
-  tcase_add_test(tc_core, test_timeline_creation);
+  tc_core = tcase_create("Initialization");
+  tcase_add_test(tc_core, test_timeline_initialization);
   suite_add_tcase(s, tc_core);
   return s;
 }
