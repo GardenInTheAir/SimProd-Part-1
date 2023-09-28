@@ -4,7 +4,7 @@
 
 #include <check.h>
 
-START_TEST(test_timeline_initialization) {
+START_TEST(test_timeline_initialize) {
   int durations[] = {10, 30, 60};
   struct Timeline timeline;
   timeline_initialize(&timeline, 3, durations);
@@ -13,13 +13,32 @@ START_TEST(test_timeline_initialization) {
   ck_assert_int_eq(timeline.future_durations[2], 60);
 } END_TEST
 
+START_TEST(test_timeline_are_equal) {
+  int durations1[] = {10, 20, 30},
+      durations2[] = {10, 30, 60};
+  struct Timeline timeline1, timeline2, timeline3;
+  timeline_initialize(&timeline1, 3, durations1);
+  timeline_initialize(&timeline2, 3, durations1);
+  timeline_initialize(&timeline3, 3, durations2);
+  ck_assert_msg(timeline_are_equal(&timeline1, &timeline1),
+                "Expected timeline to be equal to itself, but it is not");
+  ck_assert_msg(timeline_are_equal(&timeline1, &timeline2),
+                "Expected timelines to be equal, but they are not");
+  ck_assert_msg(!timeline_are_equal(&timeline1, &timeline3),
+                "Expected timelines to be not equal, but they are");
+} END_TEST
+
 Suite* timeline_suite(void) {
   Suite* s;
-  TCase* tc_core;
+  TCase* tc_initialize,
+       * tc_are_equal;
   s = suite_create("Timeline");
-  tc_core = tcase_create("Initialization");
-  tcase_add_test(tc_core, test_timeline_initialization);
-  suite_add_tcase(s, tc_core);
+  tc_initialize = tcase_create("timeline_initialize");
+  tcase_add_test(tc_initialize, test_timeline_initialize);
+  tc_are_equal = tcase_create("timeline_are_equal");
+  tcase_add_test(tc_are_equal, test_timeline_are_equal);
+  suite_add_tcase(s, tc_initialize);
+  suite_add_tcase(s, tc_are_equal);
   return s;
 }
 

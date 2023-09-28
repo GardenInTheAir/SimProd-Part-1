@@ -31,6 +31,16 @@ void timeline_free(struct Timeline* timeline) {
 // Accessors
 // ---------
 
+bool timeline_are_equal(const struct Timeline* timeline1,
+                        const struct Timeline* timeline2) {
+  if (timeline1->num_future_timesteps != timeline2->num_future_timesteps)
+    return false;
+  for (int t = 0; t < timeline1->num_future_timesteps; ++t)
+    if (timeline1->future_durations[t] != timeline2->future_durations[t])
+      return false;
+  return true;
+}
+
 void timeline_print(const struct Timeline* timeline) {
   printf("A timeline of %d future timesteps with durations ",
          timeline->num_future_timesteps);

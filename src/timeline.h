@@ -1,6 +1,8 @@
 #ifndef TIMELINE_H
 #define TIMELINE_H
 
+#include <stdbool.h>
+
 // Type
 // ----
 
@@ -45,6 +47,16 @@ void timeline_free(struct Timeline* timeline);
 
 // Accessors
 // ---------
+
+/**
+ * Indicates if two timelines are equal
+ *
+ * @param timeline1  The first timeline
+ * @param timeline2  The second timeline
+ * @return           true if and only if the timelines are equal
+ */
+bool timeline_are_equal(const struct Timeline* timeline1,
+                        const struct Timeline* timeline2);
 
 /**
  * Prints a timeline to stdout
