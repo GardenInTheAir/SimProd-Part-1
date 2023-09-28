@@ -6,7 +6,7 @@
 
 #include "timeline.h"
 
-START_TEST(test_zone_initialization) {
+START_TEST(test_zone_initialize) {
   int durations[] = {10, 30, 60};
   struct Timeline timeline;
   timeline_initialize(&timeline, 3, durations);
@@ -20,14 +20,17 @@ START_TEST(test_zone_initialization) {
   ck_assert_double_eq(zone.expected_demands[2], expected_demands[2]);
   ck_assert_msg(timeline_are_equal(zone.timeline, &timeline),
                 "Expected timelines to be equal, but it is not");
+
+  zone_free(&zone);
+  timeline_free(&timeline);
 } END_TEST
 
 Suite* timeline_suite(void) {
   Suite* s;
   TCase* tc_core;
   s = suite_create("Zone");
-  tc_core = tcase_create("Initialization");
-  tcase_add_test(tc_core, test_zone_initialization);
+  tc_core = tcase_create("Initialize");
+  tcase_add_test(tc_core, test_zone_initialize);
   suite_add_tcase(s, tc_core);
   return s;
 }

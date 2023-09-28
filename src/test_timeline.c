@@ -11,6 +11,7 @@ START_TEST(test_timeline_initialize) {
   ck_assert_int_eq(timeline.future_durations[0], 10);
   ck_assert_int_eq(timeline.future_durations[1], 30);
   ck_assert_int_eq(timeline.future_durations[2], 60);
+  timeline_free(&timeline);
 } END_TEST
 
 START_TEST(test_timeline_are_equal) {
@@ -26,6 +27,10 @@ START_TEST(test_timeline_are_equal) {
                 "Expected timelines to be equal, but they are not");
   ck_assert_msg(!timeline_are_equal(&timeline1, &timeline3),
                 "Expected timelines to be not equal, but they are");
+
+  timeline_free(&timeline1);
+  timeline_free(&timeline2);
+  timeline_free(&timeline3);
 } END_TEST
 
 Suite* timeline_suite(void) {

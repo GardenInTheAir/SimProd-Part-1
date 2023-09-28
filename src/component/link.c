@@ -24,7 +24,6 @@ void link_initialize(struct Link* link,
 // -----------
 
 void link_free(struct Link* link) {
-  free(link);
 }
 
 // Accessors

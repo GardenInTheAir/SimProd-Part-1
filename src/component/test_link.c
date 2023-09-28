@@ -7,7 +7,7 @@
 #include "component/zone.h"
 #include "timeline.h"
 
-START_TEST(test_link_initialization) {
+START_TEST(test_link_initialize) {
   int durations[] = {10, 30, 60};
   struct Timeline timeline;
   timeline_initialize(&timeline, 3, durations);
@@ -25,14 +25,19 @@ START_TEST(test_link_initialization) {
                 "Expected %p == %p", link.source, &zone1);
   ck_assert_msg(link.target == &zone2,
                 "Expected %p == %p", link.target, &zone2);
+
+  link_free(&link);
+  zone_free(&zone1);
+  zone_free(&zone2);
+  timeline_free(&timeline);
 } END_TEST
 
 Suite* timeline_suite(void) {
   Suite* s;
   TCase* tc_core;
   s = suite_create("Link");
-  tc_core = tcase_create("Initialization");
-  tcase_add_test(tc_core, test_link_initialization);
+  tc_core = tcase_create("Initialize");
+  tcase_add_test(tc_core, test_link_initialize);
   suite_add_tcase(s, tc_core);
   return s;
 }
