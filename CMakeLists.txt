@@ -39,13 +39,15 @@ link_directories(${CHECK_LIBRARY_DIRS})
 # Tests
 # -----
 
-macro(add_test_executable name)
+macro(add_test_executable name path)
     add_executable(test_${name}
+        ${path}
         src/component/link.c
         src/component/link.h
-        src/component/test_link.c
         src/component/zone.c
         src/component/zone.h
+        src/scenario.c
+        src/scenario.h
         src/timeline.c
         src/timeline.h)
     target_include_directories(test_${name}
@@ -58,7 +60,7 @@ macro(add_test_executable name)
     add_test(NAME test_${name} COMMAND test_${name})
 endmacro(add_test_executable)
 
-add_test_executable(link)
-add_test_executable(scenario)
-add_test_executable(timeline)
-add_test_executable(zone)
+add_test_executable(link src/component/test_link.c)
+add_test_executable(scenario src/test_scenario.c)
+add_test_executable(timeline src/test_timeline.c)
+add_test_executable(zone src/component/test_zone.c)
