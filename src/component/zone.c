@@ -31,6 +31,17 @@ void zone_free(struct Zone* zone) {
 // Accessors
 // ---------
 
+bool zone_are_equal(const struct Zone* zone1, const struct Zone* zone2) {
+  if (strcmp(zone1->id, zone2->id) != 0)
+    return false;
+  if (!timeline_are_equal(zone1->timeline, zone2->timeline))
+    return false;
+  for (int t = 0; t < zone1->timeline->num_future_timesteps; ++t)
+    if (zone1->expected_demands[t] != zone2->expected_demands[t])
+      return false;
+  return true;
+}
+
 void zone_print(const struct Zone* zone) {
   printf("A zone with identifier \"%s\"\n", zone->id);
   printf("  Expected demands: ");

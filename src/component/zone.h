@@ -1,6 +1,8 @@
 #ifndef ZONE_H
 #define ZONE_H
 
+#include <stdbool.h>
+
 #include "constants.h"
 #include "unit.h"
 
@@ -44,6 +46,14 @@ void zone_free(struct Zone* zone);
 
 // Accessors
 // ---------
+
+/**
+ * Indicates if two zones are equal
+ *
+ * @param zone1  The first zone
+ * @param zone2  The second zone
+ */
+bool zone_are_equal(const struct Zone* zone1, const struct Zone* zone2);
 
 /**
  * Prints a zone to stdout
