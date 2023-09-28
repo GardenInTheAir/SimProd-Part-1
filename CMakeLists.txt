@@ -36,45 +36,29 @@ include(cmake/FindCheck.cmake)
 include_directories(${CHECK_INCLUDE_DIRS})
 link_directories(${CHECK_LIBRARY_DIRS})
 
-# Add test executables
-add_executable(test_timeline
-    src/timeline.c
-    src/timeline.h
-    src/test_timeline.c)
-target_link_libraries(test_timeline
-    ${CHECK_LIBRARY}
-    ${CHECK_LIBRARIES}
-    m
-    subunit)
-add_executable(test_link
-    src/component/link.c
-    src/component/link.h
-    src/component/test_link.c
-    src/component/zone.c
-    src/component/zone.h
-    src/timeline.c
-    src/timeline.h)
-target_include_directories(test_link
-    PRIVATE src)
-target_link_libraries(test_link
-    ${CHECK_LIBRARY}
-    ${CHECK_LIBRARIES}
-    m
-    subunit)
-add_executable(test_zone
-    src/component/test_zone.c
-    src/component/zone.c
-    src/component/zone.h
-    src/timeline.c
-    src/timeline.h)
-target_include_directories(test_zone
-    PRIVATE src)
-target_link_libraries(test_zone
-    ${CHECK_LIBRARY}
-    ${CHECK_LIBRARIES}
-    m
-    subunit)
+# Tests
+# -----
 
-add_test(NAME test_link COMMAND test_link)
-add_test(NAME test_timeline COMMAND test_timeline)
-add_test(NAME test_zone COMMAND test_zone)
+macro(add_test_executable name)
+    add_executable(test_${name}
+        src/component/link.c
+        src/component/link.h
+        src/component/test_link.c
+        src/component/zone.c
+        src/component/zone.h
+        src/timeline.c
+        src/timeline.h)
+    target_include_directories(test_${name}
+        PRIVATE src)
+    target_link_libraries(test_${name}
+        ${CHECK_LIBRARY}
+        ${CHECK_LIBRARIES}
+        m
+        subunit)
+    add_test(NAME test_${name} COMMAND test_${name})
+endmacro(add_test_executable)
+
+add_test_executable(link)
+add_test_executable(scenario)
+add_test_executable(timeline)
+add_test_executable(zone)
