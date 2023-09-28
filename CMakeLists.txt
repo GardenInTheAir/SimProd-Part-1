@@ -46,6 +46,21 @@ target_link_libraries(test_timeline
     ${CHECK_LIBRARIES}
     m
     subunit)
+add_executable(test_link
+    src/component/link.c
+    src/component/link.h
+    src/component/test_link.c
+    src/component/zone.c
+    src/component/zone.h
+    src/timeline.c
+    src/timeline.h)
+target_include_directories(test_link
+    PRIVATE src)
+target_link_libraries(test_link
+    ${CHECK_LIBRARY}
+    ${CHECK_LIBRARIES}
+    m
+    subunit)
 add_executable(test_zone
     src/component/test_zone.c
     src/component/zone.c
@@ -60,5 +75,6 @@ target_link_libraries(test_zone
     m
     subunit)
 
+add_test(NAME test_link COMMAND test_link)
 add_test(NAME test_timeline COMMAND test_timeline)
 add_test(NAME test_zone COMMAND test_zone)
