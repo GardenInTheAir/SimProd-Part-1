@@ -11,24 +11,40 @@ Pour compiler le programme, il faut d'abord installer les éléments suivants:
   compilateurs pour le langage C;
 * [CMake](https://cmake.org/), un outils facilitant la construction, le
   paquetage et la distribution de projets.
+* [Check](https://libcheck.github.io/check/index.html), une bibliothèque
+  C facilitant la mise en place de tests unitaires.
 
 ## Construction
 
-Pour compiler le programme:
+Après avoir installé toutes les dépendances, on peut compiler le programme
+comme suit:
 
 ```sh
 # Se placer d'abord à la racine du projet
+# Puis créer un répertoire qui accueillera les fichiers compilés
+# Note: 'build' est souvent utilisé pour nommer ce répertoire, mais on peut
+# donner n'importe quel nom
 $ mkdir build
 $ cd build
+# Lancer l'étape de configuration
 $ cmake ..
+# Lancer la compilation
 $ make
 ```
 
-L'exécutable principal se nomme `simprod`.
+L'exécutable principal se nomme `simprod` et se trouve à la racine du
+répertoire `build`. Il peut être invoqué sans argument:
+
+```sh
+$ ./simprod
+```
 
 ## Tests
 
-Lors de la construction, il y a aussi des exécutables de test:
+Lors de la construction, il y a aussi des exécutables de test qui sont
+produits. Ils peuvent être invoqués séparément ou tous ensembles, afin de
+vérifier que le comportement des modules du programme est bien celui qui est
+attendu:
 
 ```sh
 # Pour lancer tous les tests
