@@ -19,6 +19,8 @@ START_TEST(test_link_initialization) {
   link_initialize(&link, "Z1->Z2", &timeline, &zone1, &zone2);
 
   ck_assert_str_eq(link.id, "Z1->Z2");
+  ck_assert_msg(timeline_are_equal(link.timeline, &timeline),
+                "Expected timelines to be equal, but they are not");
   ck_assert_msg(link.source == &zone1,
                 "Expected %p == %p", link.source, &zone1);
   ck_assert_msg(link.target == &zone2,

@@ -18,6 +18,8 @@ START_TEST(test_zone_initialization) {
   ck_assert_double_eq(zone.expected_demands[0], expected_demands[0]);
   ck_assert_double_eq(zone.expected_demands[1], expected_demands[1]);
   ck_assert_double_eq(zone.expected_demands[2], expected_demands[2]);
+  ck_assert_msg(timeline_are_equal(zone.timeline, &timeline),
+                "Expected timelines to be equal, but it is not");
 } END_TEST
 
 Suite* timeline_suite(void) {
