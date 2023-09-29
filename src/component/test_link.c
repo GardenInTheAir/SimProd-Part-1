@@ -19,8 +19,7 @@ START_TEST(test_link_initialize) {
   link_initialize(&link, "Z1->Z2", &timeline, &zone1, &zone2);
 
   ck_assert_str_eq(link.id, "Z1->Z2");
-  ck_assert_msg(timeline_are_equal(link.timeline, &timeline),
-                "Expected timelines to be equal, but they are not");
+  ck_assert(timeline_are_equal(link.timeline, &timeline));
   ck_assert_msg(link.source == &zone1,
                 "Expected %p == %p", link.source, &zone1);
   ck_assert_msg(link.target == &zone2,
@@ -34,11 +33,11 @@ START_TEST(test_link_initialize) {
 
 Suite* timeline_suite(void) {
   Suite* s;
-  TCase* tc_core;
+  TCase* tc_initialize;
   s = suite_create("Link");
-  tc_core = tcase_create("Initialize");
-  tcase_add_test(tc_core, test_link_initialize);
-  suite_add_tcase(s, tc_core);
+  tc_initialize = tcase_create("link_initialize");
+  tcase_add_test(tc_initialize, test_link_initialize);
+  suite_add_tcase(s, tc_initialize);
   return s;
 }
 
