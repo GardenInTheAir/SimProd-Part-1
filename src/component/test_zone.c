@@ -19,8 +19,7 @@ START_TEST(test_zone_initialize) {
   ck_assert_double_eq(zone.expected_demands[0], expected_demands[0]);
   ck_assert_double_eq(zone.expected_demands[1], expected_demands[1]);
   ck_assert_double_eq(zone.expected_demands[2], expected_demands[2]);
-  ck_assert_msg(timeline_are_equal(zone.timeline, &timeline),
-                "Expected timelines to be equal, but it is not");
+  ck_assert(timeline_are_equal(zone.timeline, &timeline));
 
   zone_free(&zone);
   timeline_free(&timeline);
@@ -40,16 +39,11 @@ START_TEST(test_zone_are_equal) {
   zone_initialize(&zone4, "Z'", &timeline2, expected_demands1);
   zone_initialize(&zone5, "Z'", &timeline1, expected_demands2);
 
-  ck_assert_msg(zone_are_equal(&zone1, &zone1),
-                "Expected zone to be equal to itself, but it is not");
-  ck_assert_msg(zone_are_equal(&zone1, &zone2),
-                "Expected zones to be equal, but it is not");
-  ck_assert_msg(!zone_are_equal(&zone1, &zone3),
-                "Expected zones not to be equal, but they are");
-  ck_assert_msg(!zone_are_equal(&zone1, &zone4),
-                "Expected zones not to be equal, but they are");
-  ck_assert_msg(!zone_are_equal(&zone1, &zone5),
-                "Expected zones not to be equal, but they are");
+  ck_assert(zone_are_equal(&zone1, &zone1));
+  ck_assert(zone_are_equal(&zone1, &zone2));
+  ck_assert(!zone_are_equal(&zone1, &zone3));
+  ck_assert(!zone_are_equal(&zone1, &zone4));
+  ck_assert(!zone_are_equal(&zone1, &zone5));
 
   zone_free(&zone1);
   zone_free(&zone2);
@@ -65,9 +59,11 @@ Suite* zone_suite(void) {
   TCase* tc_initialize,
        * tc_are_equal;
   s = suite_create("Zone");
+  // zone_initialize
   tc_initialize = tcase_create("zone_initialize");
   tcase_add_test(tc_initialize, test_zone_initialize);
   suite_add_tcase(s, tc_initialize);
+  // zone_are_equal
   tc_are_equal = tcase_create("zone_are_equal");
   tcase_add_test(tc_are_equal, test_zone_are_equal);
   suite_add_tcase(s, tc_are_equal);
