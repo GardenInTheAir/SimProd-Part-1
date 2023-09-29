@@ -33,17 +33,32 @@ START_TEST(test_timeline_are_equal) {
   timeline_free(&timeline3);
 } END_TEST
 
+START_TEST(test_timeline_copy) {
+  int durations[] = {10, 30, 60};
+  struct Timeline timeline1, timeline2;
+  timeline_initialize(&timeline1, 3, durations);
+  timeline_copy(&timeline2, &timeline1);
+  ck_assert_msg(timeline_are_equal(&timeline1, &timeline2),
+                "Expected timelines to be equal, but they are not");
+  timeline_free(&timeline1);
+  timeline_free(&timeline2);
+} END_TEST
+
 Suite* timeline_suite(void) {
   Suite* s;
   TCase* tc_initialize,
-       * tc_are_equal;
+       * tc_are_equal,
+       * tc_copy;
   s = suite_create("Timeline");
   tc_initialize = tcase_create("timeline_initialize");
   tcase_add_test(tc_initialize, test_timeline_initialize);
+  suite_add_tcase(s, tc_initialize);
   tc_are_equal = tcase_create("timeline_are_equal");
   tcase_add_test(tc_are_equal, test_timeline_are_equal);
-  suite_add_tcase(s, tc_initialize);
   suite_add_tcase(s, tc_are_equal);
+  tc_copy = tcase_create("timeline_copy");
+  tcase_add_test(tc_copy, test_timeline_copy);
+  suite_add_tcase(s, tc_copy);
   return s;
 }
 

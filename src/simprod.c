@@ -27,6 +27,7 @@ int main(void) {
 
   struct Scenario scenario;
   scenario_initialize(&scenario, &timeline);
+  scenario_add_zone(&scenario, &zone1);
   scenario_print(&scenario);
 
   link_free(&link);
