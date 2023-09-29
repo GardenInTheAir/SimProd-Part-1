@@ -14,9 +14,10 @@ START_TEST(test_scenario_initialize) {
   timeline_initialize(&timeline, 3, durations);
   struct Scenario scenario;
   scenario_initialize(&scenario, &timeline);
-  ck_assert_msg(timeline_are_equal(&scenario.timeline, &timeline),
-                "Expected timelines to be equal, but they are not");
+
+  ck_assert(timeline_are_equal(&scenario.timeline, &timeline));
   ck_assert_int_eq(scenario.num_zones, 0);
+
   scenario_free(&scenario);
   timeline_free(&timeline);
 } END_TEST
@@ -25,24 +26,22 @@ START_TEST(test_scenario_add_zone) {
   int durations[] = {10, 30, 60};
   struct Timeline timeline;
   timeline_initialize(&timeline, 3, durations);
-
   mw expected_demands[] = {5.0, 6.0, 7.0};
   struct Zone zone;
   zone_initialize(&zone, "Z", &timeline, expected_demands);
-
   struct Scenario scenario;
   scenario_initialize(&scenario, &timeline);
   scenario_add_zone(&scenario, &zone);
+
   ck_assert_int_eq(scenario.num_zones, 1);
-  ck_assert_msg(zone_are_equal(&scenario.zones[0], &zone),
-                "Expected zones to be equal, but they are not");
+  ck_assert(zone_are_equal(&scenario.zones[0], &zone));
 
   scenario_free(&scenario);
   zone_free(&zone);
   timeline_free(&timeline);
 } END_TEST
 
-Suite* scenario_suite(void) {
+Suite* suite(void) {
   Suite* s;
   TCase* tc_initialize,
        * tc_add_zone;
@@ -60,7 +59,7 @@ int main(void) {
   int num_failures;
   Suite* s;
   SRunner* sr;
-  s = scenario_suite();
+  s = suite();
   sr = srunner_create(s);
   srunner_run_all(sr, CK_NORMAL);
   num_failures = srunner_ntests_failed(sr);

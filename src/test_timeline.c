@@ -21,12 +21,10 @@ START_TEST(test_timeline_are_equal) {
   timeline_initialize(&timeline1, 3, durations1);
   timeline_initialize(&timeline2, 3, durations1);
   timeline_initialize(&timeline3, 3, durations2);
-  ck_assert_msg(timeline_are_equal(&timeline1, &timeline1),
-                "Expected timeline to be equal to itself, but it is not");
-  ck_assert_msg(timeline_are_equal(&timeline1, &timeline2),
-                "Expected timelines to be equal, but they are not");
-  ck_assert_msg(!timeline_are_equal(&timeline1, &timeline3),
-                "Expected timelines to be not equal, but they are");
+
+  ck_assert(timeline_are_equal(&timeline1, &timeline1));
+  ck_assert(timeline_are_equal(&timeline1, &timeline2));
+  ck_assert(!timeline_are_equal(&timeline1, &timeline3));
 
   timeline_free(&timeline1);
   timeline_free(&timeline2);
@@ -38,13 +36,12 @@ START_TEST(test_timeline_copy) {
   struct Timeline timeline1, timeline2;
   timeline_initialize(&timeline1, 3, durations);
   timeline_copy(&timeline2, &timeline1);
-  ck_assert_msg(timeline_are_equal(&timeline1, &timeline2),
-                "Expected timelines to be equal, but they are not");
+  ck_assert(timeline_are_equal(&timeline1, &timeline2));
   timeline_free(&timeline1);
   timeline_free(&timeline2);
 } END_TEST
 
-Suite* timeline_suite(void) {
+Suite* suite(void) {
   Suite* s;
   TCase* tc_initialize,
        * tc_are_equal,
@@ -66,7 +63,7 @@ int main(void) {
   int num_failures;
   Suite* s;
   SRunner* sr;
-  s = timeline_suite();
+  s = suite();
   sr = srunner_create(s);
   srunner_run_all(sr, CK_NORMAL);
   num_failures = srunner_ntests_failed(sr);

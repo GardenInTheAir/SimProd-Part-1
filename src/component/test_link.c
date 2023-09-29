@@ -31,7 +31,7 @@ START_TEST(test_link_initialize) {
   timeline_free(&timeline);
 } END_TEST
 
-Suite* timeline_suite(void) {
+Suite* suite(void) {
   Suite* s;
   TCase* tc_initialize;
   s = suite_create("Link");
@@ -45,7 +45,7 @@ int main(void) {
   int num_failures;
   Suite* s;
   SRunner* sr;
-  s = timeline_suite();
+  s = suite();
   sr = srunner_create(s);
   srunner_run_all(sr, CK_NORMAL);
   num_failures = srunner_ntests_failed(sr);

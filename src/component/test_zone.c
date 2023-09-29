@@ -54,7 +54,7 @@ START_TEST(test_zone_are_equal) {
   timeline_free(&timeline2);
 } END_TEST
 
-Suite* zone_suite(void) {
+Suite* suite(void) {
   Suite* s;
   TCase* tc_initialize,
        * tc_are_equal;
@@ -74,7 +74,7 @@ int main(void) {
   int num_failures;
   Suite* s;
   SRunner* sr;
-  s = zone_suite();
+  s = suite();
   sr = srunner_create(s);
   srunner_run_all(sr, CK_NORMAL);
   num_failures = srunner_ntests_failed(sr);
