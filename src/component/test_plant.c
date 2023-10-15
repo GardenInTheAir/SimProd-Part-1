@@ -8,6 +8,7 @@
 #include "zone.h"
 
 START_TEST(test_plant_initialize) {
+  // Setup
   int durations[] = {10, 30, 60};
   struct Timeline timeline;
   timeline_initialize(&timeline, 3, durations);
@@ -18,6 +19,7 @@ START_TEST(test_plant_initialize) {
   struct Plant plant;
   plant_initialize(&plant, "P", &timeline, &zone, powers);
 
+  // Checks
   ck_assert_str_eq(plant.id, "P");
   ck_assert(timeline_are_equal(plant.timeline, &timeline));
   ck_assert(zone_are_equal(plant.zone, &zone));
@@ -25,12 +27,14 @@ START_TEST(test_plant_initialize) {
   ck_assert_double_eq(plant.powers[1], powers[1]);
   ck_assert_double_eq(plant.powers[2], powers[2]);
 
+  // Teardown
   plant_free(&plant);
   zone_free(&zone);
   timeline_free(&timeline);
 } END_TEST
 
 START_TEST(test_plant_are_equal) {
+  // Setup
   int durations[] = {10, 30, 60};
   struct Timeline timeline1, timeline2;
   timeline_initialize(&timeline1, 2, durations);
@@ -49,13 +53,28 @@ START_TEST(test_plant_are_equal) {
   plant_initialize(&plant5, "P1", &timeline1, &zone2, powers1);
   plant_initialize(&plant6, "P1", &timeline1, &zone1, powers2);
 
-  ck_assert(plant_are_equal(&plant1, &plant1));
-  ck_assert(plant_are_equal(&plant1, &plant2));
-  ck_assert(!plant_are_equal(&plant1, &plant3));
-  ck_assert(!plant_are_equal(&plant1, &plant4));
-  ck_assert(!plant_are_equal(&plant1, &plant5));
-  ck_assert(!plant_are_equal(&plant1, &plant6));
+  // Test cases
+  struct test_case {
+    const struct Plant *plant1;
+    const struct Plant *plant2;
+    bool equal;
+  };
+  struct test_case test_cases[6] = {
+    {&plant1, &plant1, true},
+    {&plant1, &plant2, true},
+    {&plant1, &plant3, false},
+    {&plant1, &plant4, false},
+    {&plant1, &plant5, false},
+    {&plant1, &plant6, false},
+  };
+  int ntc = sizeof(test_cases) / sizeof(struct test_case);
 
+  // Checks
+  for (int tc = 0; tc < ntc; ++tc)
+    ck_assert(plant_are_equal(test_cases[tc].plant1, test_cases[tc].plant2)
+              == test_cases[tc].equal);
+
+  // Teardown
   plant_free(&plant1);
   plant_free(&plant2);
   plant_free(&plant3);

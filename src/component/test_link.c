@@ -8,6 +8,7 @@
 #include "timeline.h"
 
 START_TEST(test_link_initialize) {
+  // Setup
   int durations[] = {10, 30, 60};
   struct Timeline timeline;
   timeline_initialize(&timeline, 3, durations);
@@ -18,6 +19,7 @@ START_TEST(test_link_initialize) {
   struct Link link;
   link_initialize(&link, "Z1->Z2", &timeline, &zone1, &zone2);
 
+  // Checks
   ck_assert_str_eq(link.id, "Z1->Z2");
   ck_assert(timeline_are_equal(link.timeline, &timeline));
   ck_assert_msg(link.source == &zone1,
@@ -25,6 +27,7 @@ START_TEST(test_link_initialize) {
   ck_assert_msg(link.target == &zone2,
                 "Expected %p == %p", link.target, &zone2);
 
+  // Teardown
   link_free(&link);
   zone_free(&zone1);
   zone_free(&zone2);
