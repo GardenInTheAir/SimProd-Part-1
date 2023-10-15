@@ -11,6 +11,7 @@
 void scenario_initialize(struct Scenario* scenario,
                          const struct Timeline* timeline) {
   timeline_copy(&scenario->timeline, timeline);
+  scenario->num_plants = 0;
   scenario->num_zones = 0;
 }
 
@@ -23,6 +24,11 @@ void scenario_free(struct Scenario* scenario) {
 
 // Modifiers
 // ---------
+
+void scenario_add_plant(struct Scenario* scenario,
+                        const struct Plant* plant) {
+  scenario->plants[scenario->num_plants++] = *plant;
+}
 
 void scenario_add_zone(struct Scenario* scenario,
                        const struct Zone* zone) {
