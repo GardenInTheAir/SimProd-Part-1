@@ -15,7 +15,7 @@ void zone_initialize(struct Zone* zone,
                      const mw* expected_demands) {
   strncpy(zone->id, id, ID_MAX_LENGTH);
   zone->timeline = timeline;
-  zone->expected_demands = malloc(sizeof(mw));
+  zone->expected_demands = malloc(timeline->num_future_timesteps * sizeof(mw));
   memcpy(zone->expected_demands,
          expected_demands,
          timeline->num_future_timesteps * sizeof(mw));

@@ -44,6 +44,8 @@ macro(add_test_executable name path)
         ${path}
         src/component/link.c
         src/component/link.h
+        src/component/plant.c
+        src/component/plant.h
         src/component/zone.c
         src/component/zone.h
         src/scenario.c
@@ -61,6 +63,7 @@ macro(add_test_executable name path)
 endmacro(add_test_executable)
 
 add_test_executable(link src/component/test_link.c)
+add_test_executable(plant src/component/test_plant.c)
 add_test_executable(scenario src/test_scenario.c)
 add_test_executable(timeline src/test_timeline.c)
 add_test_executable(zone src/component/test_zone.c)

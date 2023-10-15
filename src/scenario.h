@@ -1,12 +1,14 @@
 #ifndef SCENARIO_H
 #define SCENARIO_H
 
+#include "component/plant.h"
 #include "component/zone.h"
 #include "timeline.h"
 
 // Constants
 // ---------
 
+#define MAX_NUM_PLANTS 10
 #define MAX_NUM_ZONES 10
 
 // Type
@@ -15,6 +17,10 @@
 struct Scenario {
   // The reference timeline
   struct Timeline timeline;
+  // The number of plants considered in the scenario
+  unsigned int num_plants;
+  // The plants considered in the scenario
+  struct Plant plants[MAX_NUM_PLANTS];
   // The number of zones considered in the scenario
   unsigned int num_zones;
   // The zones considered in the scenario
@@ -54,6 +60,15 @@ void scenario_free(struct Scenario* scenario);
  */
 void scenario_add_zone(struct Scenario* scenario,
                        const struct Zone* zone);
+
+/**
+ * Adds a plant to a scenario
+ *
+ * @param scenario  The scenario to which the plant is added
+ * @param plant     The plant to add
+ */
+void scenario_add_plant(struct Scenario* scenario,
+                        const struct Plant* plant);
 
 // Accessors
 // ---------

@@ -8,6 +8,7 @@
 #include "timeline.h"
 
 START_TEST(test_zone_initialize) {
+  // Setup
   int durations[] = {10, 30, 60};
   struct Timeline timeline;
   timeline_initialize(&timeline, 3, durations);
@@ -15,17 +16,20 @@ START_TEST(test_zone_initialize) {
   struct Zone zone;
   zone_initialize(&zone, "Z", &timeline, expected_demands);
 
+  // Checks
   ck_assert_str_eq(zone.id, "Z");
   ck_assert_double_eq(zone.expected_demands[0], expected_demands[0]);
   ck_assert_double_eq(zone.expected_demands[1], expected_demands[1]);
   ck_assert_double_eq(zone.expected_demands[2], expected_demands[2]);
   ck_assert(timeline_are_equal(zone.timeline, &timeline));
 
+  // Teardown
   zone_free(&zone);
   timeline_free(&timeline);
 } END_TEST
 
 START_TEST(test_zone_are_equal) {
+  // Setup
   int durations[] = {10, 30, 60};
   struct Timeline timeline1, timeline2;
   timeline_initialize(&timeline1, 2, durations);
@@ -39,12 +43,27 @@ START_TEST(test_zone_are_equal) {
   zone_initialize(&zone4, "Z'", &timeline2, expected_demands1);
   zone_initialize(&zone5, "Z'", &timeline1, expected_demands2);
 
-  ck_assert(zone_are_equal(&zone1, &zone1));
-  ck_assert(zone_are_equal(&zone1, &zone2));
-  ck_assert(!zone_are_equal(&zone1, &zone3));
-  ck_assert(!zone_are_equal(&zone1, &zone4));
-  ck_assert(!zone_are_equal(&zone1, &zone5));
+  // Test cases
+  struct test_case {
+    const struct Zone *zone1;
+    const struct Zone *zone2;
+    bool equal;
+  };
+  struct test_case test_cases[] = {
+    {&zone1, &zone1, true},
+    {&zone1, &zone2, true},
+    {&zone1, &zone3, false},
+    {&zone1, &zone4, false},
+    {&zone1, &zone5, false},
+  };
+  int ntc = sizeof(test_cases) / sizeof(struct test_case);
 
+  // Checks
+  for (int tc = 0; tc < ntc; ++tc)
+    ck_assert(zone_are_equal(test_cases[tc].zone1, test_cases[tc].zone2)
+              == test_cases[tc].equal);
+
+  // Teardown
   zone_free(&zone1);
   zone_free(&zone2);
   zone_free(&zone3);
