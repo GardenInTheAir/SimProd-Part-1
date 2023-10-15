@@ -5,16 +5,22 @@
 #include <check.h>
 
 START_TEST(test_timeline_initialize) {
+  // Setup
   int durations[] = {10, 30, 60};
   struct Timeline timeline;
   timeline_initialize(&timeline, 3, durations);
+
+  // Checks
   ck_assert_int_eq(timeline.future_durations[0], 10);
   ck_assert_int_eq(timeline.future_durations[1], 30);
   ck_assert_int_eq(timeline.future_durations[2], 60);
+
+  // Teardown
   timeline_free(&timeline);
 } END_TEST
 
 START_TEST(test_timeline_are_equal) {
+  // Setup
   int durations1[] = {10, 20, 30},
       durations2[] = {10, 30, 60};
   struct Timeline timeline1, timeline2, timeline3;
@@ -22,21 +28,28 @@ START_TEST(test_timeline_are_equal) {
   timeline_initialize(&timeline2, 3, durations1);
   timeline_initialize(&timeline3, 3, durations2);
 
+  // Checks
   ck_assert(timeline_are_equal(&timeline1, &timeline1));
   ck_assert(timeline_are_equal(&timeline1, &timeline2));
   ck_assert(!timeline_are_equal(&timeline1, &timeline3));
 
+  // Teardown
   timeline_free(&timeline1);
   timeline_free(&timeline2);
   timeline_free(&timeline3);
 } END_TEST
 
 START_TEST(test_timeline_copy) {
+  // Setup
   int durations[] = {10, 30, 60};
   struct Timeline timeline1, timeline2;
   timeline_initialize(&timeline1, 3, durations);
   timeline_copy(&timeline2, &timeline1);
+
+  // Checks
   ck_assert(timeline_are_equal(&timeline1, &timeline2));
+
+  // Teardown
   timeline_free(&timeline1);
   timeline_free(&timeline2);
 } END_TEST

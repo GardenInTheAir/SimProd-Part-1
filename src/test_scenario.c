@@ -10,20 +10,24 @@
 #include "unit.h"
 
 START_TEST(test_scenario_initialize) {
+  // Setup
   int durations[] = {10, 30, 60};
   struct Timeline timeline;
   timeline_initialize(&timeline, 3, durations);
   struct Scenario scenario;
   scenario_initialize(&scenario, &timeline);
 
+  // Checks
   ck_assert(timeline_are_equal(&scenario.timeline, &timeline));
   ck_assert_int_eq(scenario.num_zones, 0);
 
+  // Teardown
   scenario_free(&scenario);
   timeline_free(&timeline);
 } END_TEST
 
 START_TEST(test_scenario_add_zone) {
+  // Setup
   int durations[] = {10, 30, 60};
   struct Timeline timeline;
   timeline_initialize(&timeline, 3, durations);
@@ -34,15 +38,18 @@ START_TEST(test_scenario_add_zone) {
   scenario_initialize(&scenario, &timeline);
   scenario_add_zone(&scenario, &zone);
 
+  // Checks
   ck_assert_int_eq(scenario.num_zones, 1);
   ck_assert(zone_are_equal(&scenario.zones[0], &zone));
 
+  // Teardown
   scenario_free(&scenario);
   zone_free(&zone);
   timeline_free(&timeline);
 } END_TEST
 
 START_TEST(test_scenario_add_plant) {
+  // Setup
   int durations[] = {10, 30, 60};
   struct Timeline timeline;
   timeline_initialize(&timeline, 3, durations);
@@ -57,11 +64,13 @@ START_TEST(test_scenario_add_plant) {
   scenario_add_zone(&scenario, &zone);
   scenario_add_plant(&scenario, &plant);
 
+  // Checks
   ck_assert_int_eq(scenario.num_plants, 1);
   ck_assert(plant_are_equal(&scenario.plants[0], &plant));
   ck_assert_int_eq(scenario.num_zones, 1);
   ck_assert(zone_are_equal(&scenario.zones[0], &zone));
 
+  // Teardown
   scenario_free(&scenario);
   plant_free(&plant);
   zone_free(&zone);
