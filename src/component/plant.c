@@ -24,3 +24,19 @@ void plant_initialize(struct Plant* plant,
 void plant_free(struct Plant* plant) {
   free(plant->powers);
 }
+
+// Accessors
+// ---------
+
+bool plant_are_equal(const struct Plant* plant1, const struct Plant* plant2) {
+  if (strcmp(plant1->id, plant2->id) != 0)
+    return false;
+  if (!timeline_are_equal(plant1->timeline, plant2->timeline))
+    return false;
+  if (!zone_are_equal(plant1->zone, plant2->zone))
+    return false;
+  for (int t = 0; t < plant1->timeline->num_future_timesteps; ++t)
+    if (plant1->powers[t] != plant2->powers[t])
+      return false;
+  return true;
+}

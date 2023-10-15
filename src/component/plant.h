@@ -48,4 +48,15 @@ void plant_initialize(struct Plant* plant,
  */
 void plant_free(struct Plant* plant);
 
+// Accessors
+// ---------
+
+/**
+ * Indicates if two plants are equal
+ *
+ * @param plant1  The first plant
+ * @param plant2  The second plant
+ */
+bool plant_are_equal(const struct Plant* plant1, const struct Plant* plant2);
+
 #endif
