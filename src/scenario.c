@@ -45,3 +45,7 @@ void scenario_print(const struct Scenario* scenario) {
     zone_print(scenario->zones + z);
   }
 }
+
+void scenario_print_to_json(const struct Scenario* scenario) {
+  printf("{}\n");
+}
