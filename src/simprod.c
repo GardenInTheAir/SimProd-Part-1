@@ -1,4 +1,6 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include "component/link.h"
 #include "component/zone.h"
@@ -6,34 +8,40 @@
 #include "timeline.h"
 #include "unit.h"
 
-int main(void) {
-  unsigned int num_future_timesteps = 3;
+#define USAGE "NAME\n\
+    simprod - simulate the energy production and transport through a network\n\
+\n\
+SYNOPSIS\n\
+    simprod [scenario]\n\
+\n\
+DESCRIPTION\n\
+    Without argument, shows this help\n\
+    With target 'scenario', produces the scenario on stdout\n"
+
+/**
+ * Reports an error about an unrecognized target and stops the program
+ *
+ * @param target  The provided target
+ */
+void report_error_non_recognized_target_and_exit(const char* target) {
+  fprintf(stderr, "Unrecognized target: %s\n", target);
+  fprintf(stderr, USAGE);
+  exit(1);
+}
+
+int main(int argc, char* argv[]) {
   int durations[] = {10, 30, 60};
-  mw expected_demands[] = {5.0, 10.0, 8.0};
   struct Timeline timeline;
-
-  timeline_initialize(&timeline, num_future_timesteps, durations);
-  timeline_print(&timeline);
-
-  struct Zone zone1, zone2;
-  zone_initialize(&zone1, "Z1", &timeline, expected_demands);
-  zone_initialize(&zone2, "Z2", &timeline, expected_demands);
-  zone_print(&zone1);
-  zone_print(&zone2);
-
-  struct Link link;
-  link_initialize(&link, "Z1->Z2", &timeline, &zone1, &zone2);
-  link_print(&link);
-
+  timeline_initialize(&timeline, 3, durations);
   struct Scenario scenario;
   scenario_initialize(&scenario, &timeline);
-  scenario_add_zone(&scenario, &zone1);
-  scenario_print(&scenario);
-
-  link_free(&link);
-  zone_free(&zone1);
-  zone_free(&zone2);
-  timeline_free(&timeline);
+  if (argc == 1)
+    printf(USAGE);
+  else if (strcmp(argv[1], "scenario") == 0)
+    scenario_print_to_json(&scenario);
+  else
+    report_error_non_recognized_target_and_exit(argv[1]);
   scenario_free(&scenario);
+  timeline_free(&timeline);
   return 0;
 }

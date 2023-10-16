@@ -80,4 +80,11 @@ void scenario_add_plant(struct Scenario* scenario,
  */
 void scenario_print(const struct Scenario* scenario);
 
+/**
+ * Prints a scenario to stdout as a JSON string
+ *
+ * @param scenario  The scenario to print
+ */
+void scenario_print_to_json(const struct Scenario* scenario);
+
 #endif
