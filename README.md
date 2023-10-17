@@ -15,6 +15,8 @@ Pour compiler le programme, il faut d'abord installer les éléments suivants:
   manipuler des données au format JSON
 * [Libtap](https://github.com/zorgnax/libtap), une bibliothèque C pour mettre
   en place des tests unitaires
+* La suite [Bats](https://bats-core.readthedocs.io/en/stable/), une
+  suite de scripts Bash pour mettre en place des tests unitaires en Bash
 
 ## Construction
 
@@ -23,6 +25,14 @@ dépendances à l'aide des sous-modules Git:
 
 ```sh
 $ git submodule update --init
+```
+
+Note: assurez-vous que le sous-module Libtap se trouve bien sur la branche
+`cmake`:
+
+```sh
+$ cd external/libtap
+$ git checkout cmake
 ```
 
 Ensuite, on peut construire le projet:
@@ -52,11 +62,25 @@ $ ./simprod
 Lors de la construction, il y a aussi des exécutables de test qui sont
 produits. Ils peuvent être invoqués séparément ou tous ensembles, afin de
 vérifier que le comportement des modules du programme est bien celui qui est
-attendu:
+attendu.
+
+Il y a deux types de tests disponibles pour le moment: des tests unitaires,
+rédigés en C, et des tests fonctionnels, rédigés en Bats.
+
+Les tests unitaires peuvent être lancés comme suit:
 
 ```sh
 # Pour lancer tous les tests
 $ make test
 # Pour lancer un exécutable de test spécifique (par exemple test_timeline)
 $ ./test_timeline
+```
+
+Les tests fonctionnels peuvent être lancés comme suit:
+
+```sh
+# Pour lancer tous les tests
+$ make bats
+# Pour lancer un test Bats spécifique (par exemple simprod.bats)
+$ ../external/bats-core/bin/bats ../tests/simprod.bats
 ```
