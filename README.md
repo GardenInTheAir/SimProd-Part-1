@@ -11,13 +11,21 @@ Pour compiler le programme, il faut d'abord installer les éléments suivants:
   compilateurs pour le langage C;
 * [CMake](https://cmake.org/), un outils facilitant la construction, le
   paquetage et la distribution de projets.
-* [Check](https://libcheck.github.io/check/index.html), une bibliothèque
-  C facilitant la mise en place de tests unitaires.
+* [Jansson](https://github.com/akheron/jansson), une bibliothèque C pour
+  manipuler des données au format JSON
+* [Libtap](https://github.com/zorgnax/libtap), une bibliothèque C pour mettre
+  en place des tests unitaires
 
 ## Construction
 
-Après avoir installé toutes les dépendances, on peut compiler le programme
-comme suit:
+Après avoir installé un compilateur C et CMake, on peut installer les autres
+dépendances à l'aide des sous-modules Git:
+
+```sh
+$ git submodule update --init
+```
+
+Ensuite, on peut construire le projet:
 
 ```sh
 # Se placer d'abord à la racine du projet
@@ -26,7 +34,7 @@ comme suit:
 # donner n'importe quel nom
 $ mkdir build
 $ cd build
-# Lancer l'étape de configuration
+# Lancer l'étape de configuration et de génération
 $ cmake ..
 # Lancer la compilation
 $ make
