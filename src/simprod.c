@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <jansson.h>
+
 #include "component/link.h"
 #include "component/zone.h"
 #include "scenario.h"
@@ -37,9 +39,12 @@ int main(int argc, char* argv[]) {
   scenario_initialize(&scenario, &timeline);
   if (argc == 1)
     printf(USAGE);
-  else if (strcmp(argv[1], "scenario") == 0)
-    scenario_print_to_json(&scenario);
-  else
+  else if (strcmp(argv[1], "scenario") == 0) {
+    json_t* j = scenario_to_json(&scenario);
+    json_dumpf(j, stdout, JSON_INDENT(2));
+    json_decref(j);
+    printf("\n");
+  } else
     report_error_non_recognized_target_and_exit(argv[1]);
   scenario_free(&scenario);
   timeline_free(&timeline);

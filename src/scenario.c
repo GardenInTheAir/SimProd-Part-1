@@ -3,8 +3,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include <jansson.h>
-
 #include "timeline.h"
 
 // Creation
@@ -48,8 +46,6 @@ void scenario_print(const struct Scenario* scenario) {
   }
 }
 
-void scenario_print_to_json(const struct Scenario* scenario) {
-  json_t* j = json_pack("{s:s}", "timeline", "TODO");
-  json_dumpf(j, stdout, JSON_INDENT(2));
-  printf("\n");
+json_t* scenario_to_json(const struct Scenario* scenario) {
+  return json_pack("{s:{},s:[],s:[]}", "timeline", "plants", "zones");
 }
