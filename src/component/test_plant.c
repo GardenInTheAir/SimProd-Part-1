@@ -2,12 +2,17 @@
 
 #include <stdlib.h>
 
-#include <check.h>
+#include <tap.h>
 
 #include "timeline.h"
 #include "zone.h"
 
-START_TEST(test_plant_initialize) {
+/**
+ * Tests the plant_initialize function
+ */
+void test_plant_initialize(void) {
+  diag("Testing plant_initialize");
+
   // Setup
   int durations[] = {10, 30, 60};
   struct Timeline timeline;
@@ -20,20 +25,30 @@ START_TEST(test_plant_initialize) {
   plant_initialize(&plant, "P", &timeline, &zone, powers);
 
   // Checks
-  ck_assert_str_eq(plant.id, "P");
-  ck_assert(timeline_are_equal(plant.timeline, &timeline));
-  ck_assert(zone_are_equal(plant.zone, &zone));
-  ck_assert_double_eq(plant.powers[0], powers[0]);
-  ck_assert_double_eq(plant.powers[1], powers[1]);
-  ck_assert_double_eq(plant.powers[2], powers[2]);
+  is(plant.id, "P", "plant identifier is \"P\"");
+  ok(timeline_are_equal(plant.timeline, &timeline),
+     "plant timeline is equal to provided timeline");
+  ok(zone_are_equal(plant.zone, &zone),
+     "plant zone is equal to provided zone");
+  cmp_ok(plant.powers[0], "==", powers[0],
+         "first power of plant is equal to provided power");
+  cmp_ok(plant.powers[1], "==", powers[1],
+          "second power of plant is equal to provided power");
+  cmp_ok(plant.powers[2], "==", powers[2],
+         "third power of plant is equal to provided power");
 
   // Teardown
   plant_free(&plant);
   zone_free(&zone);
   timeline_free(&timeline);
-} END_TEST
+}
 
-START_TEST(test_plant_are_equal) {
+/**
+ * Tests the plant_are_equal function
+ */
+void test_plant_are_equal(void) {
+  diag("Testing plant_are_equal");
+
   // Setup
   int durations[] = {10, 30, 60};
   struct Timeline timeline1, timeline2;
@@ -70,9 +85,14 @@ START_TEST(test_plant_are_equal) {
   int ntc = sizeof(test_cases) / sizeof(struct test_case);
 
   // Checks
-  for (int tc = 0; tc < ntc; ++tc)
-    ck_assert(plant_are_equal(test_cases[tc].plant1, test_cases[tc].plant2)
-              == test_cases[tc].equal);
+  for (int tc = 0; tc < ntc; ++tc) {
+    ok(plant_are_equal(test_cases[tc].plant1, test_cases[tc].plant2)
+       == test_cases[tc].equal,
+       "plants with identifiers %s and %s are %s",
+       test_cases[tc].plant1,
+       test_cases[tc].plant2,
+       test_cases[tc].equal ? "equal" : "not equal");
+  }
 
   // Teardown
   plant_free(&plant1);
@@ -85,32 +105,10 @@ START_TEST(test_plant_are_equal) {
   zone_free(&zone2);
   timeline_free(&timeline1);
   timeline_free(&timeline2);
-} END_TEST
-
-Suite* suite(void) {
-  Suite* s;
-  TCase* tc_initialize,
-       * tc_are_equal;
-  s = suite_create("Plant");
-  // plant_initialize
-  tc_initialize = tcase_create("plant_initialize");
-  tcase_add_test(tc_initialize, test_plant_initialize);
-  suite_add_tcase(s, tc_initialize);
-  // plant_are_equal
-  tc_are_equal = tcase_create("plant_are_equal");
-  tcase_add_test(tc_are_equal, test_plant_are_equal);
-  suite_add_tcase(s, tc_are_equal);
-  return s;
 }
 
 int main(void) {
-  int num_failures;
-  Suite* s;
-  SRunner* sr;
-  s = suite();
-  sr = srunner_create(s);
-  srunner_run_all(sr, CK_NORMAL);
-  num_failures = srunner_ntests_failed(sr);
-  srunner_free(sr);
-  return num_failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+  test_plant_initialize();
+  test_plant_are_equal();
+  done_testing();
 }

@@ -3,11 +3,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include <check.h>
+#include <tap.h>
 
 #include "timeline.h"
 
-START_TEST(test_zone_initialize) {
+/**
+ * Tests the zone_initialize function
+ */
+void test_zone_initialize(void) {
+  diag("Testing zone_initialize");
+
   // Setup
   int durations[] = {10, 30, 60};
   struct Timeline timeline;
@@ -17,18 +22,27 @@ START_TEST(test_zone_initialize) {
   zone_initialize(&zone, "Z", &timeline, expected_demands);
 
   // Checks
-  ck_assert_str_eq(zone.id, "Z");
-  ck_assert_double_eq(zone.expected_demands[0], expected_demands[0]);
-  ck_assert_double_eq(zone.expected_demands[1], expected_demands[1]);
-  ck_assert_double_eq(zone.expected_demands[2], expected_demands[2]);
-  ck_assert(timeline_are_equal(zone.timeline, &timeline));
+  is(zone.id, "Z", "zone identifier is \"Z\"");
+  cmp_ok(zone.expected_demands[0], "==", expected_demands[0],
+         "first expected demand of zone is equal to provided demand");
+  cmp_ok(zone.expected_demands[1], "==", expected_demands[1],
+         "second expected demand of zone is equal to provided demand");
+  cmp_ok(zone.expected_demands[2], "==", expected_demands[2],
+         "third expected demand of zone is equal to provided demand");
+  ok(timeline_are_equal(zone.timeline, &timeline),
+     "zone timeline is equal to provided timeline");
 
   // Teardown
   zone_free(&zone);
   timeline_free(&timeline);
-} END_TEST
+}
 
-START_TEST(test_zone_are_equal) {
+/**
+ * Tests the zone_are_equal function
+ */
+void test_zone_are_equal(void) {
+  diag("Testing zone_are_equal");
+
   // Setup
   int durations[] = {10, 30, 60};
   struct Timeline timeline1, timeline2;
@@ -60,8 +74,12 @@ START_TEST(test_zone_are_equal) {
 
   // Checks
   for (int tc = 0; tc < ntc; ++tc)
-    ck_assert(zone_are_equal(test_cases[tc].zone1, test_cases[tc].zone2)
-              == test_cases[tc].equal);
+    cmp_ok(zone_are_equal(test_cases[tc].zone1, test_cases[tc].zone2), "==",
+           test_cases[tc].equal,
+           "zones with identifiers %s and %s are %s",
+           test_cases[tc].zone1,
+           test_cases[tc].zone2,
+           test_cases[tc].equal ? "equal" : "not equal");
 
   // Teardown
   zone_free(&zone1);
@@ -71,32 +89,10 @@ START_TEST(test_zone_are_equal) {
   zone_free(&zone5);
   timeline_free(&timeline1);
   timeline_free(&timeline2);
-} END_TEST
-
-Suite* suite(void) {
-  Suite* s;
-  TCase* tc_initialize,
-       * tc_are_equal;
-  s = suite_create("Zone");
-  // zone_initialize
-  tc_initialize = tcase_create("zone_initialize");
-  tcase_add_test(tc_initialize, test_zone_initialize);
-  suite_add_tcase(s, tc_initialize);
-  // zone_are_equal
-  tc_are_equal = tcase_create("zone_are_equal");
-  tcase_add_test(tc_are_equal, test_zone_are_equal);
-  suite_add_tcase(s, tc_are_equal);
-  return s;
 }
 
 int main(void) {
-  int num_failures;
-  Suite* s;
-  SRunner* sr;
-  s = suite();
-  sr = srunner_create(s);
-  srunner_run_all(sr, CK_NORMAL);
-  num_failures = srunner_ntests_failed(sr);
-  srunner_free(sr);
-  return num_failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+  test_zone_initialize();
+  test_zone_are_equal();
+  done_testing();
 }
