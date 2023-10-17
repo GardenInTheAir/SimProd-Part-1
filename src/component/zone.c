@@ -51,3 +51,15 @@ void zone_print(const struct Zone* zone) {
   }
   printf("\n");
 }
+
+// JSON serialization
+// ------------------
+
+json_t* zone_to_json(const struct Zone* zone) {
+  json_t* jdemands = json_array();
+  for (int t = 0; t < zone->timeline->num_future_timesteps; ++t)
+    json_array_append_new(jdemands, json_integer(zone->expected_demands[t]));
+  return json_pack("{s:s,s:o}",
+                   "id", zone->id,
+                   "expected-demands", jdemands);
+}

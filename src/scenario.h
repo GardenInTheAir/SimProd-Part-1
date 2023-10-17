@@ -1,6 +1,8 @@
 #ifndef SCENARIO_H
 #define SCENARIO_H
 
+#include <jansson.h>
+
 #include "component/plant.h"
 #include "component/zone.h"
 #include "timeline.h"
@@ -80,11 +82,15 @@ void scenario_add_plant(struct Scenario* scenario,
  */
 void scenario_print(const struct Scenario* scenario);
 
+// JSON serialization
+// ------------------
+
 /**
- * Prints a scenario to stdout as a JSON string
+ * Converts a scenario to a JSON value
  *
- * @param scenario  The scenario to print
+ * @param scenario  The scenario to convert
+ * @return          The JSON value
  */
-void scenario_print_to_json(const struct Scenario* scenario);
+json_t* scenario_to_json(const struct Scenario* scenario);
 
 #endif

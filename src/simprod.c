@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <jansson.h>
+
 #include "component/link.h"
 #include "component/zone.h"
 #include "scenario.h"
@@ -30,17 +32,22 @@ void report_error_non_recognized_target_and_exit(const char* target) {
 }
 
 int main(int argc, char* argv[]) {
-  int durations[] = {10, 30, 60};
+  int durations[] = {};
   struct Timeline timeline;
-  timeline_initialize(&timeline, 3, durations);
+  timeline_initialize(&timeline, 0, durations);
   struct Scenario scenario;
   scenario_initialize(&scenario, &timeline);
+
   if (argc == 1)
     printf(USAGE);
-  else if (strcmp(argv[1], "scenario") == 0)
-    scenario_print_to_json(&scenario);
-  else
+  else if (strcmp(argv[1], "scenario") == 0) {
+    json_t* j = scenario_to_json(&scenario);
+    json_dumpf(j, stdout, JSON_INDENT(2));
+    json_decref(j);
+    printf("\n");
+  } else
     report_error_non_recognized_target_and_exit(argv[1]);
+
   scenario_free(&scenario);
   timeline_free(&timeline);
   return 0;

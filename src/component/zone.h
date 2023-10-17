@@ -3,6 +3,8 @@
 
 #include <stdbool.h>
 
+#include <jansson.h>
+
 #include "constants.h"
 #include "unit.h"
 
@@ -61,5 +63,16 @@ bool zone_are_equal(const struct Zone* zone1, const struct Zone* zone2);
  * @param zone  The zone to print
  */
 void zone_print(const struct Zone* zone);
+
+// JSON serialization
+// ------------------
+
+/**
+ * Converts a zone to a JSON value
+ *
+ * @param zone  The zone to convert
+ * @return      The JSON value
+ */
+json_t* zone_to_json(const struct Zone* zone);
 
 #endif

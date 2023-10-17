@@ -46,6 +46,18 @@ void scenario_print(const struct Scenario* scenario) {
   }
 }
 
-void scenario_print_to_json(const struct Scenario* scenario) {
-  printf("{}\n");
+// JSON serialization
+// ------------------
+
+json_t* scenario_to_json(const struct Scenario* scenario) {
+  json_t* jplants = json_array();
+  for (int p = 0; p < scenario->num_plants; ++p)
+    json_array_append_new(jplants, plant_to_json(&scenario->plants[p]));
+  json_t* jzones = json_array();
+  for (int z = 0; z < scenario->num_zones; ++z)
+    json_array_append_new(jzones, zone_to_json(&scenario->zones[z]));
+  return json_pack("{s:o,s:o,s:o}",
+                   "timeline", timeline_to_json(&scenario->timeline),
+                   "plants", jplants,
+                   "zones", jzones);
 }

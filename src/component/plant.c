@@ -40,3 +40,16 @@ bool plant_are_equal(const struct Plant* plant1, const struct Plant* plant2) {
       return false;
   return true;
 }
+
+// JSON serialization
+// ------------------
+
+json_t* plant_to_json(const struct Plant* plant) {
+  json_t* jpowers = json_array();
+  for (int t = 0; t < plant->timeline->num_future_timesteps; ++t)
+    json_array_append_new(jpowers, json_integer(plant->powers[t]));
+  return json_pack("{s:s,s:s,s:o}",
+                   "id", plant->id,
+                   "zone", plant->zone->id,
+                   "powers", jpowers);
+}

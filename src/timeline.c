@@ -50,3 +50,13 @@ void timeline_print(const struct Timeline* timeline) {
   }
   printf("\n");
 }
+
+// JSON serialization
+// ------------------
+
+json_t* timeline_to_json(const struct Timeline* timeline) {
+  json_t* j = json_array();
+  for (int t = 0; t < timeline->num_future_timesteps; ++t)
+    json_array_append_new(j, json_integer(timeline->future_durations[t]));
+  return json_pack("{s:o}", "future-durations", j);
+}
