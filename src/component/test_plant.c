@@ -148,6 +148,7 @@ void test_plant_to_json(void) {
   is(json_string_value(j_zone), "Z", "value associated with \"zone\" is \"Z\"");
 
   // Teardown
+  json_decref(j);
   plant_free(&plant);
   zone_free(&zone);
   timeline_free(&timeline);
