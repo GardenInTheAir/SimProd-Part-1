@@ -107,8 +107,56 @@ void test_plant_are_equal(void) {
   timeline_free(&timeline2);
 }
 
+/**
+ * Tests the plant_to_json function
+ */
+void test_plant_to_json(void) {
+  diag("Testing plant_to_json");
+
+  // Setup
+  int durations[] = {10, 30, 60};
+  struct Timeline timeline;
+  timeline_initialize(&timeline, 3, durations);
+  mw expected_demands[] = {5.0, 10.0, 8.0};
+  struct Zone zone;
+  zone_initialize(&zone, "Z", &timeline, expected_demands);
+  mw powers[] = {2.0, 3.0, 4.0};
+  struct Plant plant;
+  plant_initialize(&plant, "P", &timeline, &zone, powers);
+
+  // Checks
+  json_t* j = plant_to_json(&plant);
+  ok(json_is_object(j), "json value is an object");
+  cmp_ok(json_object_size(j), "==", 3, "json object has size 3");
+  const json_t* j_id = json_object_get(j, "id");
+  const json_t* j_powers = json_object_get(j, "powers");
+  const json_t* j_zone = json_object_get(j, "zone");
+  ok(j_id != NULL, "json value has key \"id\"");
+  ok(j_powers != NULL, "json value has key \"powers\"");
+  ok(j_zone != NULL, "json value has key \"zone\"");
+  ok(json_is_string(j_id), "value associated with \"id\" is string");
+  is(json_string_value(j_id), "P", "value associated with \"id\" is \"P\"");
+  ok(json_is_array(j_powers), "value associated with \"powers\" is array");
+  for (int t = 0; t <= 2; ++t) {
+    const json_t* j_power = json_array_get(j_powers, t);
+    ok(json_is_real(j_power),
+       "value at index %d of \"powers\" is a real number");
+    ok(json_number_value(j_power) == powers[t],
+       "value at index %d of \"powers\" is %f", t, powers[t]);
+  }
+  ok(json_is_string(j_zone), "value associated with \"zone\" is string");
+  is(json_string_value(j_zone), "Z", "value associated with \"zone\" is \"Z\"");
+
+  // Teardown
+  json_decref(j);
+  plant_free(&plant);
+  zone_free(&zone);
+  timeline_free(&timeline);
+}
+
 int main(void) {
   test_plant_initialize();
   test_plant_are_equal();
+  test_plant_to_json();
   done_testing();
 }
