@@ -19,6 +19,8 @@ add_subdirectory(external/jansson)
 add_executable(simprod
     src/component/link.h
     src/component/link.c
+    src/component/plant.h
+    src/component/plant.c
     src/component/zone.h
     src/component/zone.c
     src/scenario.c

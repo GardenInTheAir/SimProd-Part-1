@@ -3,6 +3,8 @@
 
 #include <stdbool.h>
 
+#include <jansson.h>
+
 // Type
 // ----
 
@@ -64,5 +66,16 @@ bool timeline_are_equal(const struct Timeline* timeline1,
  * @param timeline  The timeline to print
  */
 void timeline_print(const struct Timeline* timeline);
+
+// JSON serialization
+// ------------------
+
+/**
+ * Converts a timeline to a JSON value
+ *
+ * @param timeline  The timeline to convert
+ * @return          The JSON value
+ */
+json_t* timeline_to_json(const struct Timeline* timeline);
 
 #endif

@@ -35,8 +35,17 @@ int main(int argc, char* argv[]) {
   int durations[] = {10, 30, 60};
   struct Timeline timeline;
   timeline_initialize(&timeline, 3, durations);
+  mw expected_demands[] = {5.0, 6.0, 7.0};
+  struct Zone zone;
+  zone_initialize(&zone, "Z", &timeline, expected_demands);
+  mw powers[] = {1.0, 2.0, 3.0};
+  struct Plant plant;
+  plant_initialize(&plant, "P", &timeline, &zone, powers);
   struct Scenario scenario;
   scenario_initialize(&scenario, &timeline);
+  scenario_add_zone(&scenario, &zone);
+  scenario_add_plant(&scenario, &plant);
+
   if (argc == 1)
     printf(USAGE);
   else if (strcmp(argv[1], "scenario") == 0) {
@@ -46,7 +55,10 @@ int main(int argc, char* argv[]) {
     printf("\n");
   } else
     report_error_non_recognized_target_and_exit(argv[1]);
+
   scenario_free(&scenario);
+  plant_free(&plant);
+  zone_free(&zone);
   timeline_free(&timeline);
   return 0;
 }

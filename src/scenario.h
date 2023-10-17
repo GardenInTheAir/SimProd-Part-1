@@ -82,10 +82,13 @@ void scenario_add_plant(struct Scenario* scenario,
  */
 void scenario_print(const struct Scenario* scenario);
 
+// JSON serialization
+// ------------------
+
 /**
  * Converts a scenario to a JSON value
  *
- * @param scenario  The scenario to print
+ * @param scenario  The scenario to convert
  * @return          The JSON value
  */
 json_t* scenario_to_json(const struct Scenario* scenario);

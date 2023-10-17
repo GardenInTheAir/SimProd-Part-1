@@ -59,4 +59,15 @@ void plant_free(struct Plant* plant);
  */
 bool plant_are_equal(const struct Plant* plant1, const struct Plant* plant2);
 
+// JSON serialization
+// ------------------
+
+/**
+ * Converts a plant to a JSON value
+ *
+ * @param plant  The plant to convert
+ * @return       The JSON value
+ */
+json_t* plant_to_json(const struct Plant* plant);
+
 #endif
