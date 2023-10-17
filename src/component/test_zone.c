@@ -91,8 +91,52 @@ void test_zone_are_equal(void) {
   timeline_free(&timeline2);
 }
 
+/**
+ * Tests the zone_to_json function
+ */
+void test_zone_to_json(void) {
+  diag("Testing zone_to_json");
+
+  // Setup
+  int durations[] = {10, 30, 60};
+  struct Timeline timeline;
+  timeline_initialize(&timeline, 3, durations);
+  mw expected_demands[] = {5.0, 10.0, 8.0};
+  struct Zone zone;
+  zone_initialize(&zone, "Z", &timeline, expected_demands);
+  json_t* j = zone_to_json(&zone);
+
+  // Checks
+  ok(json_is_object(j), "json value is an object");
+  cmp_ok(json_object_size(j), "==", 2, "json object has size 2");
+  const json_t* j_id = json_object_get(j, "id");
+  const json_t* j_expected_demands = json_object_get(j, "expected-demands");
+  ok(j_id != NULL, "json value has key \"id\"");
+  ok(j_expected_demands != NULL, "json value has key \"expected-demands\"");
+  ok(json_is_string(j_id), "value associated with \"id\" is string");
+  is(json_string_value(j_id), "Z", "value associated with \"id\" is \"Z\"");
+  ok(json_is_array(j_expected_demands),
+     "value associated with \"expected-demands\" is array");
+  cmp_ok(json_array_size(j_expected_demands), "==", 3,
+         "size of array \"expected-demands\" is 3");
+  for (int t = 0; t <= 2; ++t) {
+    const json_t* j_demand = json_array_get(j_expected_demands, t);
+    ok(json_is_real(j_demand),
+       "value at index %d of \"expected demands\" is a real number", t);
+    ok(json_number_value(j_demand) == expected_demands[t],
+       "value at index %d of \"expected demands\" is %f",
+       t, expected_demands[t]);
+  }
+
+  // Teardown
+  json_decref(j);
+  zone_free(&zone);
+  timeline_free(&timeline);
+}
+
 int main(void) {
   test_zone_initialize();
   test_zone_are_equal();
+  test_zone_to_json();
   done_testing();
 }
