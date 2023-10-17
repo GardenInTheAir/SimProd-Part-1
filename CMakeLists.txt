@@ -69,3 +69,13 @@ add_test_executable(plant src/component/test_plant.c)
 add_test_executable(scenario src/test_scenario.c)
 add_test_executable(timeline src/test_timeline.c)
 add_test_executable(zone src/component/test_zone.c)
+
+# Bats
+# ----
+
+macro(add_bats_test name)
+    add_custom_target(bats
+        COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/external/bats-core/bin/bats ../tests/${name}.bats)
+endmacro(add_bats_test)
+
+add_bats_test(simprod)
