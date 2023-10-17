@@ -1,3 +1,6 @@
 [submodule "external/jansson"]
 	path = external/jansson
 	url = https://github.com/akheron/jansson.git
+[submodule "external/libtap"]
+	path = external/libtap
+	url = git@gitlab.info.uqam.ca:inf3135-aut2023/libtap.git
