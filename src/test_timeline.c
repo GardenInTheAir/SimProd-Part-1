@@ -76,9 +76,44 @@ void test_timeline_copy(void) {
   timeline_free(&timeline2);
 }
 
+/**
+ * Tests the timeline_to_json function
+ */
+void test_timeline_to_json(void) {
+  diag("Testing timeline_to_json");
+
+  // Setup
+  int durations[] = {10, 30, 60};
+  struct Timeline timeline;
+  timeline_initialize(&timeline, 3, durations);
+
+  // Checks
+  json_t* j = timeline_to_json(&timeline);
+  ok(json_is_object(j), "json value is an object");
+  cmp_ok(json_object_size(j), "==", 1, "json object has size 1");
+  const json_t* j_durations = json_object_get(j, "future-durations");
+  ok(j_durations != NULL, "json value has key \"future-durations\"");
+  ok(json_is_array(j_durations),
+     "value associated with \"future-durations\" is array");
+  cmp_ok(json_array_size(j_durations), "==", 3,
+         "size of array \"future-durations\" is 3");
+  for (int t = 0; t <= 2; ++t) {
+    const json_t* j_duration = json_array_get(j_durations, t);
+    ok(json_is_integer(j_duration),
+       "value at index %d of \"future-durations\" is an integer", t);
+    cmp_ok(json_integer_value(j_duration), "==", durations[t],
+           "value at index %d of \"future-durations\" is %d", t, durations[t]);
+  }
+
+  // Teardown
+  json_decref(j);
+  timeline_free(&timeline);
+}
+
 int main(void) {
   test_timeline_initialize();
   test_timeline_are_equal();
   test_timeline_copy();
+  test_timeline_to_json();
   done_testing();
 }
