@@ -105,9 +105,48 @@ void test_scenario_add_plant(void) {
   timeline_free(&timeline);
 }
 
+/**
+ * Tests the scenario_to_json function
+ */
+void test_scenario_to_json(void) {
+  diag("Testing scenario_to_json");
+
+  diag("Building an empty scenario");
+  int durations[] = {10, 30, 60};
+  struct Timeline timeline;
+  timeline_initialize(&timeline, 3, durations);
+  struct Scenario scenario;
+  scenario_initialize(&scenario, &timeline);
+
+  // Checks
+  json_t* j = scenario_to_json(&scenario);
+  ok(json_is_object(j), "json value is an object");
+  cmp_ok(json_object_size(j), "==", 3, "json object has size 3");
+  const json_t* j_plants = json_object_get(j, "plants");
+  const json_t* j_timeline = json_object_get(j, "timeline");
+  const json_t* j_zones = json_object_get(j, "zones");
+  ok(j_plants != NULL, "json value has key \"plants\"");
+  ok(j_timeline != NULL, "json value has key \"timeline\"");
+  ok(j_zones != NULL, "json value has key \"zones\"");
+  ok(json_is_array(j_plants), "value associated with \"plants\" is array");
+  cmp_ok(json_array_size(j_plants), "==", 0, "size of array \"plants\" is 0");
+  json_t* j_source_timeline = timeline_to_json(&timeline);
+  ok(json_equal(j_timeline, j_source_timeline),
+     "timeline and source timeline are equal as json values");
+  json_decref(j_source_timeline);
+  ok(json_is_array(j_zones), "value associated with \"zones\" is array");
+  cmp_ok(json_array_size(j_zones), "==", 0, "size of array \"zones\" is 0");
+
+  // Teardown
+  json_decref(j);
+  scenario_free(&scenario);
+  timeline_free(&timeline);
+}
+
 int main(void) {
   test_scenario_initialize();
   test_scenario_add_zone();
   test_scenario_add_plant();
+  test_scenario_to_json();
   done_testing();
 }
