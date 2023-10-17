@@ -6,8 +6,8 @@ project(simprod)
 enable_testing()
 set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
-# Jansson library
-# ---------------
+# Jansson
+# -------
 
 option(JANSSON_BUILD_DOCS "Build documentation (uses python-sphinx)." OFF)
 option(JANSSON_WITHOUT_TESTS "Don't build tests ('make test' to execute tests)" ON)
@@ -33,19 +33,10 @@ target_include_directories(simprod
             ${CMAKE_CURRENT_BINARY_DIR}/external/jansson/include)
 target_link_libraries(simprod jansson)
 
-# Check library
-# -------------
+# Libtap
+# ------
 
-# Generate "config.h" from "cmake/config.h.cmake"
-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/cmake/config.h.in
-  ${CMAKE_CURRENT_BINARY_DIR}/config.h)
-include_directories(BEFORE ${CMAKE_CURRENT_BINARY_DIR})
-add_definitions(-DHAVE_CONFIG_H)
-set(CONFIG_HEADER ${CMAKE_CURRENT_BINARY_DIR}/config.h)
-# Find library
-include(cmake/FindCheck.cmake)
-include_directories(${CHECK_INCLUDE_DIRS})
-link_directories(${CHECK_LIBRARY_DIRS})
+add_subdirectory(external/libtap)
 
 # Tests
 # -----
@@ -65,13 +56,11 @@ macro(add_test_executable name path)
         src/timeline.h)
     target_include_directories(test_${name}
         PRIVATE src
-                ${CMAKE_CURRENT_BINARY_DIR}/external/jansson/include)
+                ${CMAKE_CURRENT_BINARY_DIR}/external/jansson/include
+                ${CMAKE_CURRENT_BINARY_DIR}/external/libtap)
     target_link_libraries(test_${name}
         jansson
-        ${CHECK_LIBRARY}
-        ${CHECK_LIBRARIES}
-        m
-        subunit)
+        tap)
     add_test(NAME test_${name} COMMAND test_${name})
 endmacro(add_test_executable)
 

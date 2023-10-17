@@ -2,24 +2,37 @@
 
 #include <stdlib.h>
 
-#include <check.h>
+#include <tap.h>
 
-START_TEST(test_timeline_initialize) {
+/**
+ * Tests the timeline_initialize function
+ */
+void test_timeline_initialize(void) {
+  diag("Testing timeline_initialize");
+
   // Setup
   int durations[] = {10, 30, 60};
   struct Timeline timeline;
   timeline_initialize(&timeline, 3, durations);
 
   // Checks
-  ck_assert_int_eq(timeline.future_durations[0], 10);
-  ck_assert_int_eq(timeline.future_durations[1], 30);
-  ck_assert_int_eq(timeline.future_durations[2], 60);
+  cmp_ok(timeline.future_durations[0], "==", 10,
+         "first duration of timeline is as given");
+  cmp_ok(timeline.future_durations[1], "==", 30,
+         "second duration of timeline is as given");
+  cmp_ok(timeline.future_durations[2], "==", 60,
+         "third duration of timeline is as given");
 
   // Teardown
   timeline_free(&timeline);
-} END_TEST
+}
 
-START_TEST(test_timeline_are_equal) {
+/**
+ * Tests the timeline_are_equal function
+ */
+void test_timeline_are_equal(void) {
+  diag("Testing timeline_are_equal");
+
   // Setup
   int durations1[] = {10, 20, 30},
       durations2[] = {10, 30, 60};
@@ -29,17 +42,25 @@ START_TEST(test_timeline_are_equal) {
   timeline_initialize(&timeline3, 3, durations2);
 
   // Checks
-  ck_assert(timeline_are_equal(&timeline1, &timeline1));
-  ck_assert(timeline_are_equal(&timeline1, &timeline2));
-  ck_assert(!timeline_are_equal(&timeline1, &timeline3));
+  ok(timeline_are_equal(&timeline1, &timeline1),
+     "timeline is equal to itself");
+  ok(timeline_are_equal(&timeline1, &timeline2),
+     "timelines with same durations are equal");
+  ok(!timeline_are_equal(&timeline1, &timeline3),
+     "timelines with different durations are not equal");
 
   // Teardown
   timeline_free(&timeline1);
   timeline_free(&timeline2);
   timeline_free(&timeline3);
-} END_TEST
+}
 
-START_TEST(test_timeline_copy) {
+/**
+ * Tests the timeline_copy function
+ */
+void test_timeline_copy(void) {
+  diag("Testing timeline_copy");
+
   // Setup
   int durations[] = {10, 30, 60};
   struct Timeline timeline1, timeline2;
@@ -47,39 +68,17 @@ START_TEST(test_timeline_copy) {
   timeline_copy(&timeline2, &timeline1);
 
   // Checks
-  ck_assert(timeline_are_equal(&timeline1, &timeline2));
+  ok(timeline_are_equal(&timeline1, &timeline2),
+     "copied timeline is equal to original timeline");
 
   // Teardown
   timeline_free(&timeline1);
   timeline_free(&timeline2);
-} END_TEST
-
-Suite* suite(void) {
-  Suite* s;
-  TCase* tc_initialize,
-       * tc_are_equal,
-       * tc_copy;
-  s = suite_create("Timeline");
-  tc_initialize = tcase_create("timeline_initialize");
-  tcase_add_test(tc_initialize, test_timeline_initialize);
-  suite_add_tcase(s, tc_initialize);
-  tc_are_equal = tcase_create("timeline_are_equal");
-  tcase_add_test(tc_are_equal, test_timeline_are_equal);
-  suite_add_tcase(s, tc_are_equal);
-  tc_copy = tcase_create("timeline_copy");
-  tcase_add_test(tc_copy, test_timeline_copy);
-  suite_add_tcase(s, tc_copy);
-  return s;
 }
 
 int main(void) {
-  int num_failures;
-  Suite* s;
-  SRunner* sr;
-  s = suite();
-  sr = srunner_create(s);
-  srunner_run_all(sr, CK_NORMAL);
-  num_failures = srunner_ntests_failed(sr);
-  srunner_free(sr);
-  return num_failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+  test_timeline_initialize();
+  test_timeline_are_equal();
+  test_timeline_copy();
+  done_testing();
 }
