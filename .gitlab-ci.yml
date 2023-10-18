@@ -19,12 +19,9 @@ build:
 test-unit:
   stage: test
   script:
-    - cd build && make test
-    - ./test_link
-    - ./test_plant
-    - ./test_scenario
-    - ./test_timeline
-    - ./test_zone
+    - cd build
+    - make test
+    - make test-unit
 
 test-bats:
   stage: test

@@ -62,6 +62,8 @@ macro(add_test_executable name path)
         jansson
         tap)
     add_test(NAME test_${name} COMMAND test_${name})
+    add_custom_target(exec_test_${name}
+        COMMAND ./test_${name})
 endmacro(add_test_executable)
 
 add_test_executable(link src/component/test_link.c)
@@ -69,6 +71,13 @@ add_test_executable(plant src/component/test_plant.c)
 add_test_executable(scenario src/test_scenario.c)
 add_test_executable(timeline src/test_timeline.c)
 add_test_executable(zone src/component/test_zone.c)
+
+add_custom_target(test-unit
+    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_test_link
+    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_test_plant
+    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_test_scenario
+    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_test_timeline
+    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_test_zone)
 
 # Bats
 # ----
