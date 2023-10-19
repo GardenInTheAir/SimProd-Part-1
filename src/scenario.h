@@ -5,13 +5,8 @@
 
 #include "component/plant.h"
 #include "component/zone.h"
+#include "constants.h"
 #include "timeline.h"
-
-// Constants
-// ---------
-
-#define MAX_NUM_PLANTS 10
-#define MAX_NUM_ZONES 10
 
 // Type
 // ----
@@ -74,6 +69,15 @@ void scenario_add_plant(struct Scenario* scenario,
 
 // Accessors
 // ---------
+
+/**
+ * Indicates if two scenarios are equal
+ *
+ * @param scenario1  The first scenario
+ * @param scenario2  The second scenario
+ */
+bool scenario_are_equal(const struct Scenario* scenario1,
+                        const struct Scenario* scenario2);
 
 /**
  * Prints a scenario to stdout

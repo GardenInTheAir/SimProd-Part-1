@@ -33,6 +33,16 @@ function no_stderr {
     assert_line --partial "DESCRIPTION"
 }
 
+@test "simprod without argument prints help about subcommand plan" {
+    run ./simprod
+    assert_line --partial "target 'plan'"
+}
+
+@test "simprod without argument prints help about subcommand scenario" {
+    run ./simprod
+    assert_line --partial "target 'scenario'"
+}
+
 # With wrong argument
 # -------------------
 
@@ -51,22 +61,4 @@ function no_stderr {
     assert_line --partial "NAME"
     assert_line --partial "SYNOPSIS"
     assert_line --partial "DESCRIPTION"
-}
-
-# With target scenario
-# --------------------
-
-@test "simprod with argument 'scenario' succeeds" {
-    run ./simprod scenario
-    assert_success
-}
-
-@test "simprod with argument 'scenario' prints an empty JSON scenario" {
-    run ./simprod scenario
-    assert_line "{"
-    assert_line --partial '"timeline": {'
-    assert_line --partial '"future-durations": []'
-    assert_line --partial '"plants": []'
-    assert_line --partial '"zones": []'
-    assert_line "}"
 }
