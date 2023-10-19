@@ -91,8 +91,51 @@ void test_link_are_equal(void) {
   timeline_free(&timeline);
 }
 
+/**
+ * Tests the link_to_json function
+ */
+void test_link_to_json(void) {
+  diag("Testing link_to_json");
+
+  // Setup
+  int durations[] = {10, 30, 60};
+  struct Timeline timeline;
+  timeline_initialize(&timeline, 3, durations);
+  mw expected_demands[] = {5.0, 10.0, 8.0};
+  struct Zone zone1, zone2;
+  zone_initialize(&zone1, "Z1", &timeline, expected_demands);
+  zone_initialize(&zone2, "Z2", &timeline, expected_demands);
+  struct Link link;
+  link_initialize(&link, "Z1->Z2", &zone1, &zone2);
+  json_t* j = link_to_json(&link);
+
+  // Checks
+  ok(json_is_object(j), "json value is an object");
+  cmp_ok(json_object_size(j), "==", 3, "json object has size 3");
+  const json_t* j_id = json_object_get(j, "id");
+  const json_t* j_source = json_object_get(j, "source");
+  const json_t* j_target = json_object_get(j, "target");
+  ok(j_id != NULL, "json value has key \"id\"");
+  ok(j_source != NULL, "json value has key \"source\"");
+  ok(j_target != NULL, "json value has key \"target\"");
+  is(json_string_value(j_id), "Z1->Z2",
+     "value associated with \"id\" is \"Z1->Z2\"");
+  is(json_string_value(j_source), "Z1",
+     "value associated with \"source\" is \"Z1\"");
+  is(json_string_value(j_target), "Z2",
+     "value associated with \"target\" is \"Z2\"");
+
+  // Teardown
+  json_decref(j);
+  link_free(&link);
+  zone_free(&zone1);
+  zone_free(&zone2);
+  timeline_free(&timeline);
+}
+
 int main(void) {
   test_link_initialize();
   test_link_are_equal();
+  test_link_to_json();
   done_testing();
 }

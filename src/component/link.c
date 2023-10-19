@@ -42,3 +42,13 @@ void link_print(const struct Link* link) {
   printf("  Source zone: %s\n", link->source->id);
   printf("  Target zone: %s\n", link->target->id);
 }
+
+// JSON serialization
+// ------------------
+
+json_t* link_to_json(const struct Link* link) {
+  return json_pack("{s:s,s:s,s:s}",
+                   "id", link->id,
+                   "source", link->source->id,
+                   "target", link->target->id);
+}

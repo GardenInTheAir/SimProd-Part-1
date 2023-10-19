@@ -3,6 +3,8 @@
 
 #include <stdbool.h>
 
+#include "jansson.h"
+
 #include "constants.h"
 #include "unit.h"
 
@@ -61,5 +63,16 @@ bool link_are_equal(const struct Link* link1, const struct Link* link2);
  * @param link  The link to print
  */
 void link_print(const struct Link* link);
+
+// JSON serialization
+// ------------------
+
+/**
+ * Converts a link to a JSON value
+ *
+ * @param link  The link to convert
+ * @return      The JSON value
+ */
+json_t* link_to_json(const struct Link* link);
 
 #endif
