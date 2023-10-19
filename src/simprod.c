@@ -11,6 +11,9 @@
 #include "timeline.h"
 #include "unit.h"
 
+// Usage
+// -----
+
 #define USAGE "NAME\n\
     simprod - simulate the energy production and transport through a network\n\
 \n\
@@ -22,6 +25,9 @@ DESCRIPTION\n\
     With target 'plan', produces the plan on stdout\n\
     With target 'scenario', produces the scenario on stdout\n"
 
+// Errors
+// ------
+
 /**
  * Reports an error about an unrecognized target
  *
@@ -32,36 +38,76 @@ void report_error_non_recognized_target(const char* target) {
   fprintf(stderr, USAGE);
 }
 
+// Targets
+// -------
+
+/**
+ * Indicates if the given target is supported
+ *
+ * @param target  The invoked target
+ * @return        true if and only if the target is supported
+ */
+bool is_target_supported(const char* target) {
+  return strcmp(target, "scenario") == 0 ||
+         strcmp(target, "plan") == 0;
+}
+
+/**
+ * Initializes an empty scenario with an empty timeline
+ *
+ * @param scenario  The scenario to initialize
+ */
+void initialize_empty_scenario(struct Scenario* scenario) {
+  int durations[] = {};
+  struct Timeline timeline;
+  timeline_initialize(&timeline, 0, durations);
+  scenario_initialize(scenario, &timeline);
+}
+
+/**
+ * Processes the 'plan' target
+ */
+void process_plan_target(void) {
+  struct Scenario scenario;
+  initialize_empty_scenario(&scenario);
+  struct Plan plan;
+  plan_initialize(&plan, &scenario);
+  json_t* j = plan_to_json(&plan);
+  json_dumpf(j, stdout, JSON_INDENT(2));
+  printf("\n");
+  json_decref(j);
+  plan_free(&plan);
+  scenario_free(&scenario);
+}
+
+/**
+ * Processes the 'scenario' target
+ */
+void process_scenario_target(void) {
+  struct Scenario scenario;
+  initialize_empty_scenario(&scenario);
+  json_t* j = scenario_to_json(&scenario);
+  json_dumpf(j, stdout, JSON_INDENT(2));
+  printf("\n");
+  json_decref(j);
+  scenario_free(&scenario);
+}
+
+// Main
+// ----
+
 int main(int argc, char* argv[]) {
   if (argc == 1) {
     printf(USAGE);
     exit(0);
-  } else if (strcmp(argv[1], "scenario") != 0 &&
-             strcmp(argv[1], "plan") != 0) {
+  } else if (!is_target_supported(argv[1])) {
     report_error_non_recognized_target(argv[1]);
     exit(1);
   }
 
-  int durations[] = {};
-  struct Timeline timeline;
-  timeline_initialize(&timeline, 0, durations);
-  struct Scenario scenario;
-  scenario_initialize(&scenario, &timeline);
-  if (strcmp(argv[1], "scenario") == 0) {
-    json_t* j = scenario_to_json(&scenario);
-    json_dumpf(j, stdout, JSON_INDENT(2));
-    printf("\n");
-    json_decref(j);
-  } else if (strcmp(argv[1], "plan") == 0) {
-    struct Plan plan;
-    plan_initialize(&plan, &scenario);
-    json_t* j = plan_to_json(&plan);
-    json_dumpf(j, stdout, JSON_INDENT(2));
-    printf("\n");
-    json_decref(j);
-    plan_free(&plan);
-  }
-  scenario_free(&scenario);
-  timeline_free(&timeline);
+  if (strcmp(argv[1], "plan") == 0)
+    process_plan_target();
+  else if (strcmp(argv[1], "scenario") == 0)
+    process_scenario_target();
   return 0;
 }
