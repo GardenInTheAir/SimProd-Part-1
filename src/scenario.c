@@ -38,6 +38,23 @@ void scenario_add_zone(struct Scenario* scenario,
 // Accessors
 // ---------
 
+bool scenario_are_equal(const struct Scenario* scenario1,
+                        const struct Scenario* scenario2) {
+  if (!timeline_are_equal(&scenario1->timeline, &scenario2->timeline))
+    return false;
+  if (scenario1->num_plants != scenario2->num_plants)
+    return false;
+  for (int p = 0; p < scenario1->num_plants; ++p)
+    if (!plant_are_equal(scenario1->plants + p, scenario2->plants + p))
+      return false;
+  if (scenario1->num_zones != scenario2->num_zones)
+    return false;
+  for (int z = 0; z < scenario1->num_zones; ++z)
+    if (!zone_are_equal(scenario1->zones + z, scenario2->zones + z))
+      return false;
+  return true;
+}
+
 void scenario_print(const struct Scenario* scenario) {
   printf("A scenario with the following components:\n  ");
   timeline_print(&scenario->timeline);

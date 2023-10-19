@@ -76,6 +76,15 @@ void scenario_add_plant(struct Scenario* scenario,
 // ---------
 
 /**
+ * Indicates if two scenarios are equal
+ *
+ * @param scenario1  The first scenario
+ * @param scenario2  The second scenario
+ */
+bool scenario_are_equal(const struct Scenario* scenario1,
+                        const struct Scenario* scenario2);
+
+/**
  * Prints a scenario to stdout
  *
  * @param scenario  The scenario to print
