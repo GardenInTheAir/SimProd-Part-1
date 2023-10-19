@@ -5,13 +5,8 @@
 
 #include "component/plant.h"
 #include "component/zone.h"
+#include "constants.h"
 #include "timeline.h"
-
-// Constants
-// ---------
-
-#define MAX_NUM_PLANTS 10
-#define MAX_NUM_ZONES 10
 
 // Type
 // ----
