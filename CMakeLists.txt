@@ -6,6 +6,15 @@ project(simprod)
 enable_testing()
 set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
+# Dependencies
+# ------------
+
+find_package(Git QUIET)
+execute_process(COMMAND ${GIT_EXECUTABLE} submodule update --init --remote --recursive
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+execute_process(COMMAND ${GIT_EXECUTABLE} checkout cmake
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/external/libtap)
+
 # Jansson
 # -------
 
