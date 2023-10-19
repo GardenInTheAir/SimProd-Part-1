@@ -1,6 +1,8 @@
 #ifndef LINK_H
 #define LINK_H
 
+#include <stdbool.h>
+
 #include "constants.h"
 #include "unit.h"
 
@@ -10,8 +12,6 @@
 struct Link {
   // The identifier of the link
   char id[ID_MAX_LENGTH + 1];
-  // The reference timeline
-  const struct Timeline* timeline;
   // The source zone of the link
   const struct Zone* source;
   // The target zone of the link
@@ -24,15 +24,13 @@ struct Link {
 /**
  * Initializes a link
  *
- * @param link      The link to initialize
- * @param id        The identifier of the link
- * @param timeline  The reference timeline of the link
- * @param source    The source zone of the link
- * @param target    The source zone of the link
+ * @param link    The link to initialize
+ * @param id      The identifier of the link
+ * @param source  The source zone of the link
+ * @param target  The source zone of the link
  */
 void link_initialize(struct Link* link,
                      const char* id,
-                     const struct Timeline* timeline,
                      const struct Zone* source,
                      const struct Zone* target);
 
@@ -48,6 +46,14 @@ void link_free(struct Link* link);
 
 // Accessors
 // ---------
+
+/**
+ * Indicates if two links are equal
+ *
+ * @param link1  The first link
+ * @param link2  The second link
+ */
+bool link_are_equal(const struct Link* link1, const struct Link* link2);
 
 /**
  * Prints a link to stdout

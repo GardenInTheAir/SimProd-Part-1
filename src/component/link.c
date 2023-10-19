@@ -11,11 +11,9 @@
 
 void link_initialize(struct Link* link,
                      const char* id,
-                     const struct Timeline* timeline,
                      const struct Zone* source,
                      const struct Zone* target) {
   strncpy(link->id, id, ID_MAX_LENGTH);
-  link->timeline = timeline;
   link->source = source;
   link->target = target;
 }
@@ -28,6 +26,16 @@ void link_free(struct Link* link) {
 
 // Accessors
 // ---------
+
+bool link_are_equal(const struct Link* link1, const struct Link* link2) {
+  if (strcmp(link1->id, link2->id) != 0)
+    return false;
+  if (!zone_are_equal(link1->source, link2->source))
+    return false;
+  if (!zone_are_equal(link1->target, link2->target))
+    return false;
+  return true;
+}
 
 void link_print(const struct Link* link) {
   printf("A link with identifier \"%s\"\n", link->id);
