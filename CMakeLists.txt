@@ -83,8 +83,13 @@ add_custom_target(test-unit
 # ----
 
 macro(add_bats_test name)
-    add_custom_target(bats
+    add_custom_target(${name}-bats
         COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/external/bats-core/bin/bats ../tests/${name}.bats)
 endmacro(add_bats_test)
 
 add_bats_test(simprod)
+add_bats_test(scenario)
+
+add_custom_target(test-bats
+    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target simprod-bats
+    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target scenario-bats)

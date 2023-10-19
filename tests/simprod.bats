@@ -52,21 +52,3 @@ function no_stderr {
     assert_line --partial "SYNOPSIS"
     assert_line --partial "DESCRIPTION"
 }
-
-# With target scenario
-# --------------------
-
-@test "simprod with argument 'scenario' succeeds" {
-    run ./simprod scenario
-    assert_success
-}
-
-@test "simprod with argument 'scenario' prints an empty JSON scenario" {
-    run ./simprod scenario
-    assert_line "{"
-    assert_line --partial '"timeline": {'
-    assert_line --partial '"future-durations": []'
-    assert_line --partial '"plants": []'
-    assert_line --partial '"zones": []'
-    assert_line "}"
-}

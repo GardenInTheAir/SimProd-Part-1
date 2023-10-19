@@ -26,4 +26,4 @@ test-unit:
 test-bats:
   stage: test
   script:
-    - cd build && make bats
+    - cd build && make test-bats
