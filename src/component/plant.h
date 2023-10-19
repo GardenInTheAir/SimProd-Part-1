@@ -16,8 +16,10 @@ struct Plant {
   const struct Timeline* timeline;
   // The zone in which the plant is located
   const struct Zone* zone;
-  // The powers produced by the plant for each timestep
-  mw* powers;
+  // The maximum powers that the plant can produce for each timestep
+  mw* max_powers;
+  // The minimum powers that the plant can produce for each timestep
+  mw* min_powers;
 };
 
 // Initialization
@@ -26,17 +28,19 @@ struct Plant {
 /**
  * Initializes a plant
  *
- * @param plant     The plant to initialize
- * @param id        The identifier of the plant
- * @param timeline  The reference timeline of the plant
- * @param zone      The zone in which the plant is located
- * @param powers    The powers produced by the plant for each time step
+ * @param plant       The plant to initialize
+ * @param id          The identifier of the plant
+ * @param timeline    The reference timeline of the plant
+ * @param zone        The zone in which the plant is located
+ * @param min_powers  The minimum powers that the plant can produce
+ * @param max_powers  The maximum powers that the plant can produce
  */
 void plant_initialize(struct Plant* plant,
                       const char* id,
                       const struct Timeline* timeline,
                       const struct Zone* zone,
-                      const mw* powers);
+                      const mw* min_powers,
+                      const mw* max_powers);
 
 // Destruction
 // -----------

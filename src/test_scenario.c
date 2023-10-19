@@ -80,9 +80,10 @@ void test_scenario_add_plant(void) {
   mw expected_demands[] = {5.0, 6.0, 7.0};
   struct Zone zone;
   zone_initialize(&zone, "Z", &timeline, expected_demands);
-  mw powers[] = {1.0, 2.0, 3.0};
+  mw min_powers[] = {1.0, 2.0, 3.0},
+     max_powers[] = {7.0, 8.0, 9.0};
   struct Plant plant;
-  plant_initialize(&plant, "P", &timeline, &zone, powers);
+  plant_initialize(&plant, "P", &timeline, &zone, min_powers, max_powers);
   struct Scenario scenario;
   scenario_initialize(&scenario, &timeline);
   scenario_add_zone(&scenario, &zone);
