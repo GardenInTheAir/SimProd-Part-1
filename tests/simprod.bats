@@ -33,6 +33,16 @@ function no_stderr {
     assert_line --partial "DESCRIPTION"
 }
 
+@test "simprod without argument prints help about subcommand plan" {
+    run ./simprod
+    assert_line --partial "target 'plan'"
+}
+
+@test "simprod without argument prints help about subcommand scenario" {
+    run ./simprod
+    assert_line --partial "target 'scenario'"
+}
+
 # With wrong argument
 # -------------------
 

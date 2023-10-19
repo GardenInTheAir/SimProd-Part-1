@@ -23,6 +23,8 @@ add_executable(simprod
     src/component/plant.c
     src/component/zone.h
     src/component/zone.c
+    src/plan.c
+    src/plan.h
     src/scenario.c
     src/scenario.h
     src/simprod.c
@@ -93,7 +95,9 @@ endmacro(add_bats_test)
 
 add_bats_test(simprod)
 add_bats_test(scenario)
+add_bats_test(plan)
 
 add_custom_target(test-bats
-    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target simprod-bats
-    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target scenario-bats)
+    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target plan-bats
+    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target scenario-bats
+    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target simprod-bats)
