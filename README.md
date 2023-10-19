@@ -20,22 +20,8 @@ Pour compiler le programme, il faut d'abord installer les éléments suivants:
 
 ## Construction
 
-Après avoir installé un compilateur C et CMake, on peut installer les autres
-dépendances à l'aide des sous-modules Git:
-
-```sh
-$ git submodule update --init
-```
-
-Note: assurez-vous que le sous-module Libtap se trouve bien sur la branche
-`cmake`:
-
-```sh
-$ cd external/libtap
-$ git checkout cmake
-```
-
-Ensuite, on peut construire le projet:
+Après avoir installé un compilateur C et CMake, les autres dépendances sont
+installées automatiquement par CMake:
 
 ```sh
 # Se placer d'abord à la racine du projet
