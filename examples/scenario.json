@@ -14,37 +14,77 @@
   "plants": [
     {
       "id": "LG1",
-      "max-powers": [4.0, 4.0, 4.0],
-      "min-powers": [2.0, 2.5, 3.0],
+      "max-powers": [
+        4,
+        4,
+        4
+      ],
+      "min-powers": [
+        2,
+        2.5,
+        3
+      ],
       "zone": "Z_BJ"
     },
     {
       "id": "LG2",
-      "max-powers": [7.0, 7.0, 7.0],
-      "min-powers": [4.5, 4.5, 4.5],
+      "max-powers": [
+        7,
+        7,
+        7
+      ],
+      "min-powers": [
+        4.5,
+        4.5,
+        4.5
+      ],
       "zone": "Z_BJ"
     },
     {
       "id": "MANIC1",
-      "max-powers": [4.5, 4.5, 4.5],
-      "min-powers": [3.0, 3.5, 4.0],
+      "max-powers": [
+        4.5,
+        4.5,
+        4.5
+      ],
+      "min-powers": [
+        3,
+        3.5,
+        4
+      ],
       "zone": "Z_MANIC"
     }
   ],
   "timeline": {
-    "future-durations": [10, 30, 60]
+    "future-durations": [
+      10,
+      30,
+      60
+    ]
   },
   "zones": [
     {
-      "expected-demands": [1.0, 1.5, 1.0],
+      "expected-demands": [
+        1,
+        1.5,
+        1
+      ],
       "id": "Z_BJ"
     },
     {
-      "expected-demands": [1.5, 1.0, 1.25],
+      "expected-demands": [
+        1.5,
+        1,
+        1.25
+      ],
       "id": "Z_MANIC"
     },
     {
-      "expected-demands": [15.0, 16.0, 17.0],
+      "expected-demands": [
+        15,
+        16,
+        17
+      ],
       "id": "Z_SUD"
     }
   ]
