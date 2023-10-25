@@ -38,6 +38,16 @@ void report_error_non_recognized_target(const char* target) {
   fprintf(stderr, USAGE);
 }
 
+/**
+ * Reports an error about loading a JSON value from a file
+ *
+ * @param error  The error found by Jansson
+ */
+void report_error_loading_json_from_file(json_error_t error) {
+  fprintf(stderr, "Problem while loading JSON file: %s\n", error.text);
+  fprintf(stderr, USAGE);
+}
+
 // Targets
 // -------
 
@@ -82,15 +92,29 @@ void process_plan_target(void) {
 
 /**
  * Processes the 'scenario' target
+ *
+ * @param argc  The number of application arguments
+ * @param argv  The application arguments
  */
-void process_scenario_target(void) {
+void process_scenario_target(int argc, char* argv[]) {
   struct Scenario scenario;
-  initialize_empty_scenario(&scenario);
-  json_t* j = scenario_to_json(&scenario);
-  json_dumpf(j, stdout, JSON_INDENT(2));
-  printf("\n");
-  json_decref(j);
-  scenario_free(&scenario);
+  if (argc == 2) {
+    initialize_empty_scenario(&scenario);
+    json_t* j = scenario_to_json(&scenario);
+    json_dumpf(j, stdout, JSON_INDENT(2));
+    printf("\n");
+    json_decref(j);
+    scenario_free(&scenario);
+  } else {
+    const char* input_filename = argv[2];
+    json_t* j;
+    json_error_t error;
+    j = json_load_file(input_filename, 0, &error);
+    if (!j) report_error_loading_json_from_file(error);
+    json_dumpf(j, stdout, JSON_INDENT(2));
+    printf("\n");
+    json_decref(j);
+  }
 }
 
 // Main
@@ -108,6 +132,6 @@ int main(int argc, char* argv[]) {
   if (strcmp(argv[1], "plan") == 0)
     process_plan_target();
   else if (strcmp(argv[1], "scenario") == 0)
-    process_scenario_target();
+    process_scenario_target(argc, argv);
   return 0;
 }
