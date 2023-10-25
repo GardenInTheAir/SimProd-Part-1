@@ -45,6 +45,14 @@ target_include_directories(simprod
             ${CMAKE_CURRENT_BINARY_DIR}/external/jansson/include)
 target_link_libraries(simprod jansson)
 
+# Examples
+# --------
+
+add_custom_target(copy-examples
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            ${CMAKE_CURRENT_SOURCE_DIR}/examples
+            ${CMAKE_CURRENT_BINARY_DIR}/examples)
+
 # Libtap
 # ------
 
@@ -111,3 +119,4 @@ add_custom_target(test-bats
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target plan-bats
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target scenario-bats
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target simprod-bats)
+add_dependencies(test-bats copy-examples)
