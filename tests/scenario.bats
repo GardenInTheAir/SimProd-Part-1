@@ -1,8 +1,9 @@
 setup() {
-    DIR="$( cd "$( dirname "$BATS_TEST_FILENAME" )" >/dev/null 2>&1 && pwd )"
-    PATH="$DIR/../src:$PATH"
+    dir="$( cd "$( dirname "$BATS_TEST_FILENAME" )" >/dev/null 2>&1 && pwd )"
+    PATH="$dir/../src:$PATH"
     load '../external/bats-support/load'
     load '../external/bats-assert/load'
+    tmp_dir="/tmp"
 }
 
 function no_stderr {
@@ -12,12 +13,12 @@ function no_stderr {
 # Basic usage
 # -----------
 
-@test "simprod with argument 'scenario' succeeds" {
+@test "simprod scenario succeeds" {
     run ./simprod scenario
     assert_success
 }
 
-@test "simprod with argument 'scenario' prints an empty JSON scenario" {
+@test "simprod scenario prints an empty JSON scenario" {
     run ./simprod scenario
     assert_line "{"
     assert_line --partial '"timeline": {'
@@ -25,4 +26,10 @@ function no_stderr {
     assert_line --partial '"plants": []'
     assert_line --partial '"zones": []'
     assert_line "}"
+}
+
+@test "simprod scenario scenario.json prints the content of scenario.json" {
+    skip
+    run ./simprod scenario examples/scenario.json > $tmp_dir/scenario.json
+    diff -s $tmp_dir/scenario.json examples/scenario.json
 }
