@@ -109,7 +109,7 @@ void test_zone_to_json(void) {
   // Checks
   ok(json_is_object(j), "json value is an object");
   cmp_ok(json_object_size(j), "==", 2, "json object has size 2");
-  const json_t* j_id = json_object_get(j, "id");
+  const json_t* j_id = json_object_get(j, JSON_ZONE_ID);
   const json_t* j_expected_demands = json_object_get(j, "expected-demands");
   ok(j_id != NULL, "json value has key \"id\"");
   ok(j_expected_demands != NULL, "json value has key \"expected-demands\"");
@@ -134,9 +134,41 @@ void test_zone_to_json(void) {
   timeline_free(&timeline);
 }
 
+/**
+ * Tests the zone_from_json function
+ */
+void test_zone_from_json(void) {
+  diag("Testing zone_from_json");
+
+  // Setup
+  int durations[] = {10, 30, 60};
+  struct Timeline timeline;
+  timeline_initialize(&timeline, 3, durations);
+  mw expected_demands[] = {5.0, 10.0, 8.0};
+  struct Zone zone, json_zone;
+  zone_initialize(&zone, "Z", &timeline, expected_demands);
+  const char* json_string =
+    "{\"id\":\"Z\",\"expected-demands\":[5.0,10.0,8.0]}";
+  json_error_t error;
+  json_t* j = json_loads(json_string, 0, &error);
+  ok(j != NULL, "JSON value is correctly loaded");
+  zone_from_json(&json_zone, &timeline, j);
+
+  // Checks
+  ok(zone_are_equal(&zone, &json_zone),
+     "manually built zone and JSON zone are equal");
+
+  // Teardown
+  json_decref(j);
+  zone_free(&zone);
+  zone_free(&json_zone);
+  timeline_free(&timeline);
+}
+
 int main(void) {
   test_zone_initialize();
   test_zone_are_equal();
   test_zone_to_json();
+  test_zone_from_json();
   done_testing();
 }
