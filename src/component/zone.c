@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "json.h"
 #include "timeline.h"
 
 // Initialization
@@ -24,37 +25,21 @@ void zone_initialize(struct Zone* zone,
 void zone_from_json(struct Zone* zone,
                     const struct Timeline* timeline,
                     json_t* j) {
-  if (!json_is_object(j))
-    fprintf(stderr, "JSON value is not an object\n");
-  if (json_object_size(j) != 2)
-    fprintf(stderr, "Size of JSON object is not 2\n");
+  ensure_json_is_object(j);
+  ensure_json_object_has_size(j, 2);
+  ensure_json_object_contains_key(j, JSON_ZONE_ID);
+  ensure_json_object_contains_key(j, JSON_ZONE_EXPECTED_DEMANDS);
   const json_t* j_id = json_object_get(j, JSON_ZONE_ID);
-  if (j_id == NULL)
-    fprintf(stderr, "Missing \"%s\" field\n", JSON_ZONE_ID);
-  if (!json_is_string(j_id))
-    fprintf(stderr, "The value associated with \"%s\" is not a string\n",
-            JSON_ZONE_ID);
+  ensure_json_is_string(j_id);
   const json_t* j_demands = json_object_get(j, JSON_ZONE_EXPECTED_DEMANDS);
-  if (j_demands == NULL)
-    fprintf(stderr, "Missing \"%s\" field\n", JSON_ZONE_EXPECTED_DEMANDS);
-  if (!json_is_array(j_demands))
-    fprintf(stderr, "The value associated with \"%s\" is not an array\n",
-            JSON_ZONE_EXPECTED_DEMANDS);
-  if (json_array_size(j_demands) != timeline->num_future_timesteps)
-    fprintf(stderr, "The size of the array \"%s\" "
-                    "is inconsistent with the timeline\n",
-                    JSON_ZONE_EXPECTED_DEMANDS);
+  ensure_json_is_array(j_demands);
+  ensure_json_array_has_size(j_demands, timeline->num_future_timesteps);
+  ensure_json_is_array_of_numbers(j_demands);
+  const char* id = json_string_value(json_object_get(j, JSON_ZONE_ID));
   mw expected_demands[timeline->num_future_timesteps];
-  for (int t = 0; t < timeline->num_future_timesteps; ++t) {
-    const json_t* j_demand = json_array_get(j_demands, t);
-    if (!json_is_real(j_demand))
-      fprintf(stderr, "The value at index %d of the array \"%s\" "
-                      "is not a real value\n",
-                      t,
-                      JSON_ZONE_EXPECTED_DEMANDS);
-    expected_demands[t] = json_real_value(j_demand);
-  }
-  zone_initialize(zone, json_string_value(j_id), timeline, expected_demands);
+  for (int t = 0; t < timeline->num_future_timesteps; ++t)
+    expected_demands[t] = json_real_value(json_array_get(j_demands, t));
+  zone_initialize(zone, id, timeline, expected_demands);
 }
 
 // Destruction
