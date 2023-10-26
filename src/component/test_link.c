@@ -149,11 +149,7 @@ void test_link_from_json(void) {
   zone_initialize(&zone2, "Z2", &timeline, expected_demands);
   struct Link link, json_link;
   link_initialize(&link, "Z1->Z2", &zone1, &zone2);
-  const char* json_string =
-    "{\"id\":\"Z1->Z2\",\"source\":\"Z1\",\"target\":\"Z2\"}";
-  json_error_t error;
-  json_t* j = json_loads(json_string, 0, &error);
-  ok(j != NULL, "JSON value is correctly loaded");
+  json_t* j = link_to_json(&link);
   link_from_json(&json_link, &zone1, &zone2, j);
 
   // Checks

@@ -188,14 +188,7 @@ void test_plant_from_json(void) {
   mw max_powers[] = {7.0, 8.0, 9.0};
   struct Plant plant, json_plant;
   plant_initialize(&plant, "P", &timeline, &zone, min_powers, max_powers);
-  const char* json_string =
-    "{\"id\":\"P\","
-    " \"zone\":\"Z\","
-    " \"min-powers\":[2.0,3.0,4.0],"
-    " \"max-powers\":[7.0,8.0,9.0]}";
-  json_error_t error;
-  json_t* j = json_loads(json_string, 0, &error);
-  ok(j != NULL, "JSON value is correctly loaded");
+  json_t* j = plant_to_json(&plant);
   plant_from_json(&json_plant, &timeline, &zone, j);
 
   // Checks

@@ -120,11 +120,7 @@ void test_timeline_from_json(void) {
   int durations[] = {10, 30, 60};
   struct Timeline timeline, json_timeline;
   timeline_initialize(&timeline, 3, durations);
-  const char* json_string =
-    "{\"future-durations\":[10,30,60]}";
-  json_error_t error;
-  json_t* j = json_loads(json_string, 0, &error);
-  ok(j != NULL, "JSON value is correctly loaded");
+  json_t* j = timeline_to_json(&timeline);
   timeline_from_json(&json_timeline, j);
 
   // Checks

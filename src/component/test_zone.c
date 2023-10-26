@@ -147,11 +147,7 @@ void test_zone_from_json(void) {
   mw expected_demands[] = {5.0, 10.0, 8.0};
   struct Zone zone, json_zone;
   zone_initialize(&zone, "Z", &timeline, expected_demands);
-  const char* json_string =
-    "{\"id\":\"Z\",\"expected-demands\":[5.0,10.0,8.0]}";
-  json_error_t error;
-  json_t* j = json_loads(json_string, 0, &error);
-  ok(j != NULL, "JSON value is correctly loaded");
+  json_t* j = zone_to_json(&zone);
   zone_from_json(&json_zone, &timeline, j);
 
   // Checks
