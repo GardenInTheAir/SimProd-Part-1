@@ -110,10 +110,38 @@ void test_timeline_to_json(void) {
   timeline_free(&timeline);
 }
 
+/**
+ * Tests the timeline_from_json function
+ */
+void test_timeline_from_json(void) {
+  diag("Testing timeline_from_json");
+
+  // Setup
+  int durations[] = {10, 30, 60};
+  struct Timeline timeline, json_timeline;
+  timeline_initialize(&timeline, 3, durations);
+  const char* json_string =
+    "{\"future-durations\":[10,30,60]}";
+  json_error_t error;
+  json_t* j = json_loads(json_string, 0, &error);
+  ok(j != NULL, "JSON value is correctly loaded");
+  timeline_from_json(&json_timeline, j);
+
+  // Checks
+  ok(timeline_are_equal(&timeline, &json_timeline),
+     "manually built timeline and JSON timeline are equal");
+
+  // Teardown
+  json_decref(j);
+  timeline_free(&timeline);
+  timeline_free(&json_timeline);
+}
+
 int main(void) {
   test_timeline_initialize();
   test_timeline_are_equal();
   test_timeline_copy();
   test_timeline_to_json();
+  test_timeline_from_json();
   done_testing();
 }

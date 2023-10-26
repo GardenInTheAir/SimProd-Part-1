@@ -4,6 +4,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "validation.h"
+
 // Creation
 // --------
 
@@ -19,6 +21,22 @@ void timeline_initialize(struct Timeline* timeline,
 
 void timeline_copy(struct Timeline* dest, const struct Timeline* src) {
   timeline_initialize(dest, src->num_future_timesteps, src->future_durations);
+}
+
+void timeline_from_json(struct Timeline* timeline,
+                        json_t* j) {
+  ensure_json_is_object(j);
+  ensure_json_object_has_size(j, 1);
+  ensure_json_object_contains_key(j, JSON_TIMELINE_FUTURE_DURATIONS);
+  const json_t* j_future_durations =
+    json_object_get(j, JSON_TIMELINE_FUTURE_DURATIONS);
+  ensure_json_is_array_of_integers(j_future_durations);
+  unsigned int num_future_timesteps = json_array_size(j_future_durations);
+  int future_durations[num_future_timesteps];
+  for (int t = 0; t < num_future_timesteps; ++t)
+    future_durations[t] =
+      json_integer_value(json_array_get(j_future_durations, t));
+  timeline_initialize(timeline, num_future_timesteps, future_durations);
 }
 
 // Destruction

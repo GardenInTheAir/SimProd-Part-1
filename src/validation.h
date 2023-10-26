@@ -47,6 +47,15 @@ void ensure_json_is_object(const json_t* j);
 void ensure_json_is_array(const json_t* j);
 
 /**
+ * Ensures that the given JSON value is an array of integers
+ *
+ * If not, prints an error message and exits the program.
+ *
+ * @param j  The JSON value
+ */
+void ensure_json_is_array_of_integers(const json_t* j);
+
+/**
  * Ensures that the given JSON value is an array of numbers
  *
  * If not, prints an error message and exits the program.
