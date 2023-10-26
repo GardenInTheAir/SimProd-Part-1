@@ -106,6 +106,7 @@ void test_plant_are_equal(void) {
   plant_free(&plant4);
   plant_free(&plant5);
   plant_free(&plant6);
+  plant_free(&plant7);
   zone_free(&zone1);
   zone_free(&zone2);
   timeline_free(&timeline1);
