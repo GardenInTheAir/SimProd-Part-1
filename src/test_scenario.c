@@ -55,7 +55,7 @@ void test_scenario_are_equal(void) {
      max_powers[] = {7.0, 8.0, 9.0};
   struct Plant plant1, plant2;
   plant_initialize(&plant1, "P1", &timeline1, &zone1, min_powers, max_powers);
-  plant_initialize(&plant1, "P2", &timeline1, &zone1, min_powers, max_powers);
+  plant_initialize(&plant2, "P2", &timeline1, &zone1, min_powers, max_powers);
   struct Scenario scenario1, scenario2, scenario3, scenario4, scenario5, scenario6;
   scenario_initialize(&scenario1, &timeline1);
   scenario_initialize(&scenario2, &timeline2);
@@ -84,6 +84,10 @@ void test_scenario_are_equal(void) {
   // Teardown
   scenario_free(&scenario1);
   scenario_free(&scenario2);
+  scenario_free(&scenario3);
+  scenario_free(&scenario4);
+  scenario_free(&scenario5);
+  scenario_free(&scenario6);
   plant_free(&plant1);
   plant_free(&plant2);
   zone_free(&zone1);
