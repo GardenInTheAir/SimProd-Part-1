@@ -133,9 +133,46 @@ void test_link_to_json(void) {
   timeline_free(&timeline);
 }
 
+/**
+ * Tests the link_from_json function
+ */
+void test_link_from_json(void) {
+  diag("Testing link_from_json");
+
+  // Setup
+  int durations[] = {10, 30, 60};
+  struct Timeline timeline;
+  timeline_initialize(&timeline, 3, durations);
+  mw expected_demands[] = {5.0, 10.0, 8.0};
+  struct Zone zone1, zone2;
+  zone_initialize(&zone1, "Z1", &timeline, expected_demands);
+  zone_initialize(&zone2, "Z2", &timeline, expected_demands);
+  struct Link link, json_link;
+  link_initialize(&link, "Z1->Z2", &zone1, &zone2);
+  const char* json_string =
+    "{\"id\":\"Z1->Z2\",\"source\":\"Z1\",\"target\":\"Z2\"}";
+  json_error_t error;
+  json_t* j = json_loads(json_string, 0, &error);
+  ok(j != NULL, "JSON value is correctly loaded");
+  link_from_json(&json_link, &zone1, &zone2, j);
+
+  // Checks
+  ok(link_are_equal(&link, &json_link),
+     "manually built link and JSON link are equal");
+
+  // Teardown
+  json_decref(j);
+  link_free(&link);
+  link_free(&json_link);
+  zone_free(&zone1);
+  zone_free(&zone2);
+  timeline_free(&timeline);
+}
+
 int main(void) {
   test_link_initialize();
   test_link_are_equal();
   test_link_to_json();
+  test_link_from_json();
   done_testing();
 }

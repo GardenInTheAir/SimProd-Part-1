@@ -8,6 +8,13 @@
 #include "constants.h"
 #include "unit.h"
 
+// JSON keys
+// ---------
+
+#define JSON_LINK_ID "id"
+#define JSON_LINK_SOURCE "source"
+#define JSON_LINK_TARGET "target"
+
 // Type
 // ----
 
@@ -35,6 +42,19 @@ void link_initialize(struct Link* link,
                      const char* id,
                      const struct Zone* source,
                      const struct Zone* target);
+
+/**
+ * Initializes a link from a JSON value
+ *
+ * @param link    The link to initialize
+ * @param source  The source zone of the link
+ * @param target  The source zone of the link
+ * @param j       The JSON value
+ */
+void link_from_json(struct Link* link,
+                     const struct Zone* source,
+                     const struct Zone* target,
+                    json_t* j);
 
 // Destruction
 // -----------
