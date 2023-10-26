@@ -1,5 +1,21 @@
 #include <jansson.h>
 
+// Validating relations
+// ====================
+
+/**
+ * Ensures that the two given zone identifiers are the same
+ *
+ * If not, prints an error message and exits the program.
+ *
+ * @param id1  The first identifier
+ * @param id2  The second identifier
+ */
+void ensure_zone_identifiers_are_the_same(const char* id1, const char* id2);
+
+// Validating JSON
+// ===============
+
 // JSON value content
 // ------------------
 

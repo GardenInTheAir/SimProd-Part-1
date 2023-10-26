@@ -171,9 +171,49 @@ void test_plant_to_json(void) {
   timeline_free(&timeline);
 }
 
+/**
+ * Tests the plant_from_json function
+ */
+void test_plant_from_json(void) {
+  diag("Testing plant_from_json");
+
+  // Setup
+  int durations[] = {10, 30, 60};
+  struct Timeline timeline;
+  timeline_initialize(&timeline, 3, durations);
+  mw expected_demands[] = {5.0, 10.0, 8.0};
+  struct Zone zone;
+  zone_initialize(&zone, "Z", &timeline, expected_demands);
+  mw min_powers[] = {2.0, 3.0, 4.0};
+  mw max_powers[] = {7.0, 8.0, 9.0};
+  struct Plant plant, json_plant;
+  plant_initialize(&plant, "P", &timeline, &zone, min_powers, max_powers);
+  const char* json_string =
+    "{\"id\":\"P\","
+    " \"zone\":\"Z\","
+    " \"min-powers\":[2.0,3.0,4.0],"
+    " \"max-powers\":[7.0,8.0,9.0]}";
+  json_error_t error;
+  json_t* j = json_loads(json_string, 0, &error);
+  ok(j != NULL, "JSON value is correctly loaded");
+  plant_from_json(&json_plant, &timeline, &zone, j);
+
+  // Checks
+  ok(plant_are_equal(&plant, &json_plant),
+     "manually built plant and JSON plant are equal");
+
+  // Teardown
+  json_decref(j);
+  plant_free(&plant);
+  plant_free(&json_plant);
+  zone_free(&zone);
+  timeline_free(&timeline);
+}
+
 int main(void) {
   test_plant_initialize();
   test_plant_are_equal();
   test_plant_to_json();
+  test_plant_from_json();
   done_testing();
 }

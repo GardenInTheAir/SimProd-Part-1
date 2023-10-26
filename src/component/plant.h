@@ -6,6 +6,14 @@
 #include "unit.h"
 #include "zone.h"
 
+// JSON keys
+// ---------
+
+#define JSON_PLANT_ID "id"
+#define JSON_PLANT_ZONE "zone"
+#define JSON_PLANT_MIN_POWERS "min-powers"
+#define JSON_PLANT_MAX_POWERS "max-powers"
+
 // Type
 // ----
 
@@ -42,6 +50,19 @@ void plant_initialize(struct Plant* plant,
                       const mw* min_powers,
                       const mw* max_powers);
 
+/**
+ * Initializes a plant from a JSON value
+ *
+ * @param plant     The plant to initialize
+ * @param timeline  The reference timeline of the plant
+ * @param zone      The zone containing the plant
+ * @param j         The JSON value
+ */
+void plant_from_json(struct Plant* plant,
+                     const struct Timeline* timeline,
+                     const struct Zone* zone,
+                     json_t* j);
+
 // Destruction
 // -----------
 
@@ -62,6 +83,13 @@ void plant_free(struct Plant* plant);
  * @param plant2  The second plant
  */
 bool plant_are_equal(const struct Plant* plant1, const struct Plant* plant2);
+
+/**
+ * Prints a plant to stdout
+ *
+ * @param plant  The plant to print
+ */
+void plant_print(const struct Plant* plant);
 
 // JSON serialization
 // ------------------

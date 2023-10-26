@@ -1,4 +1,19 @@
-#include "json.h"
+#include "validation.h"
+
+#include <string.h>
+
+// Validating relations
+// ====================
+
+void ensure_zone_identifiers_are_the_same(const char* id1, const char* id2) {
+  if (strcmp(id1, id2) != 0) {
+    fprintf(stderr, "Different zone identifiers: %s and %s\n", id1, id2);
+    exit(1);
+  }
+}
+
+// Validating JSON
+// ===============
 
 // JSON value content
 // ------------------
