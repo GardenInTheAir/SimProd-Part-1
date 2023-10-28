@@ -9,6 +9,28 @@
 #include "scenario.h"
 #include "unit.h"
 
+// JSON verification helpers
+// =========================
+
+/**
+ * Checks that the JSON shape of a JSON scenario is as expected
+ *
+ * @param j_scenario  The JSON value of a scenario
+ */
+void test_scenario_json_shape(const json_t* j_scenario) {
+  ok(json_is_object(j_scenario), "json value is an object");
+  cmp_ok(json_object_size(j_scenario), "==", 3, "json object has size 3");
+  const json_t* j_plants = json_object_get(j_scenario, "plants");
+  const json_t* j_timeline = json_object_get(j_scenario, "timeline");
+  const json_t* j_zones = json_object_get(j_scenario, "zones");
+  ok(j_plants != NULL, "json value has key \"plants\"");
+  ok(j_timeline != NULL, "json value has key \"timeline\"");
+  ok(j_zones != NULL, "json value has key \"zones\"");
+  ok(json_is_array(j_plants), "value associated with \"plants\" is array");
+  ok(json_is_object(j_timeline), "value associated with \"timeline\" is object");
+  ok(json_is_array(j_zones), "value associated with \"zones\" is array");
+}
+
 // Scenario equality
 // =================
 
@@ -75,41 +97,44 @@ void test_scenario_are_equal(void) {
 // Empty scenario
 // ==============
 
-// An empty scenario with its timeline
-struct EmptyScenario {
+// An example of an empty scenario with its timeline
+struct EmptyScenarioExample {
   struct Timeline timeline; // The timeline
   struct Scenario scenario; // The scenario
 };
 
 /**
- * Initializes an empty scenario with a timeline of 3 time steps
+ * Initializes an example of an empty scenario
  *
- * @param empty_scenario  The empty scenario to initialize
+ * @param example  The example to initialize
  */
-void empty_scenario_initialize(struct EmptyScenario* empty_scenario) {
+void empty_scenario_example_initialize(
+  struct EmptyScenarioExample* example) {
   diag("Building an empty scenario");
   int durations[] = {10, 30, 60};
-  timeline_initialize(&empty_scenario->timeline, 3, durations);
-  scenario_initialize(&empty_scenario->scenario, &empty_scenario->timeline);
+  timeline_initialize(&example->timeline, 3, durations);
+  scenario_initialize(&example->scenario, &example->timeline);
 }
 
 /**
- * Frees an empty scenario
+ * Frees an example of an empty scenario
+ *
+ * @param example  The example to free
  */
-void empty_scenario_free(struct EmptyScenario* empty_scenario) {
-  scenario_free(&empty_scenario->scenario);
-  timeline_free(&empty_scenario->timeline);
+void empty_scenario_example_free(struct EmptyScenarioExample* example) {
+  scenario_free(&example->scenario);
+  timeline_free(&example->timeline);
 }
 
 /**
- * Tests the scenario_initialize function
+ * Tests the scenario_initialize function on an example of empty scenario
  */
 void test_empty_scenario_initialize(void) {
   diag("Testing scenario_initialize");
-  struct EmptyScenario empty_scenario;
-  empty_scenario_initialize(&empty_scenario);
-  const struct Timeline* timeline = &empty_scenario.timeline;
-  const struct Scenario* scenario = &empty_scenario.scenario;
+  struct EmptyScenarioExample example;
+  empty_scenario_example_initialize(&example);
+  const struct Timeline* timeline = &example.timeline;
+  const struct Scenario* scenario = &example.scenario;
 
   ok(timeline_are_equal(&scenario->timeline, timeline),
      "scenario timeline is equal to the provided timeline");
@@ -118,136 +143,259 @@ void test_empty_scenario_initialize(void) {
   cmp_ok(scenario->num_zones, "==", 0,
          "number of zones in scenario is 0");
 
-  empty_scenario_free(&empty_scenario);
+  empty_scenario_example_free(&example);
 }
 
 /**
- * Tests the scenario_to_json function
+ * Tests the scenario_to_json function on an example of empty scenario
  */
 void test_empty_scenario_to_json(void) {
   diag("Testing scenario_to_json");
-  struct EmptyScenario empty_scenario;
-  empty_scenario_initialize(&empty_scenario);
-  const struct Timeline* timeline = &empty_scenario.timeline;
-  const struct Scenario* scenario = &empty_scenario.scenario;
+  struct EmptyScenarioExample example;
+  empty_scenario_example_initialize(&example);
+  const struct Timeline* timeline = &example.timeline;
+  const struct Scenario* scenario = &example.scenario;
 
-  json_t* j = scenario_to_json(scenario);
-  ok(json_is_object(j), "json value is an object");
-  cmp_ok(json_object_size(j), "==", 3, "json object has size 3");
-  const json_t* j_plants = json_object_get(j, "plants");
-  const json_t* j_timeline = json_object_get(j, "timeline");
-  const json_t* j_zones = json_object_get(j, "zones");
-  ok(j_plants != NULL, "json value has key \"plants\"");
-  ok(j_timeline != NULL, "json value has key \"timeline\"");
-  ok(j_zones != NULL, "json value has key \"zones\"");
-  ok(json_is_array(j_plants), "value associated with \"plants\" is array");
+  json_t* j_scenario = scenario_to_json(scenario);
+  test_scenario_json_shape(j_scenario);
+  const json_t* j_plants = json_object_get(j_scenario, "plants");
+  const json_t* j_timeline = json_object_get(j_scenario, "timeline");
+  const json_t* j_zones = json_object_get(j_scenario, "zones");
   cmp_ok(json_array_size(j_plants), "==", 0, "size of array \"plants\" is 0");
   json_t* j_source_timeline = timeline_to_json(timeline);
   ok(json_equal(j_timeline, j_source_timeline),
      "timeline and source timeline are equal as json values");
-  json_decref(j_source_timeline);
-  ok(json_is_array(j_zones), "value associated with \"zones\" is array");
   cmp_ok(json_array_size(j_zones), "==", 0, "size of array \"zones\" is 0");
 
-  empty_scenario_free(&empty_scenario);
+  json_decref(j_source_timeline);
+  json_decref(j_scenario);
+  empty_scenario_example_free(&example);
 }
 
 /**
- * Tests an empty scenario
+ * Tests an example of empty scenario
  */
 void test_empty_scenario(void) {
   test_empty_scenario_initialize();
   test_empty_scenario_to_json();
 }
 
-// Scenario with one zone
-// ======================
+// Scenario with zone
+// ==================
+
+// An example of a scenario with zone
+struct ScenarioWithZoneExample {
+  struct Scenario scenario; // The scenario
+  struct Timeline timeline; // The timeline
+  struct Zone zone;         // The zone
+};
 
 /**
- * Tests the scenario_add_zone function
+ * Initializes an example of scenario with zone
+ *
+ * @param example  The example to initialize
+ */
+void scenario_with_zone_example_initialize(
+  struct ScenarioWithZoneExample* example) {
+  diag("Building a scenario with one zone");
+  int durations[] = {10, 30, 60};
+  timeline_initialize(&example->timeline, 3, durations);
+  mw expected_demands[] = {5.0, 6.0, 7.0};
+  zone_initialize(&example->zone, "Z", &example->timeline, expected_demands);
+  scenario_initialize(&example->scenario, &example->timeline);
+  scenario_add_zone(&example->scenario, &example->zone);
+}
+
+/**
+ * Frees an example of scenario with zone
+ *
+ * @param example  The example to free
+ */
+void scenario_with_zone_example_free(struct ScenarioWithZoneExample* example) {
+  scenario_free(&example->scenario);
+  zone_free(&example->zone);
+  timeline_free(&example->timeline);
+}
+
+/**
+ * Tests the scenario_add_zone function on an example of scenario with zone
  */
 void test_scenario_add_zone(void) {
   diag("Testing scenario_add_zone");
+  struct ScenarioWithZoneExample example;
+  scenario_with_zone_example_initialize(&example);
+  const struct Timeline* timeline = &example.timeline;
+  const struct Zone* zone = &example.zone;
+  const struct Scenario* scenario = &example.scenario;
 
-  // Setup
-  diag("Building a scenario with one zone");
-  int durations[] = {10, 30, 60};
-  struct Timeline timeline;
-  timeline_initialize(&timeline, 3, durations);
-  mw expected_demands[] = {5.0, 6.0, 7.0};
-  struct Zone zone;
-  zone_initialize(&zone, "Z", &timeline, expected_demands);
-  struct Scenario scenario;
-  scenario_initialize(&scenario, &timeline);
-  scenario_add_zone(&scenario, &zone);
-
-  // Checks
-  cmp_ok(scenario.num_zones, "==", 1,
+  cmp_ok(scenario->num_zones, "==", 1,
          "number of zones in scenario is 1");
-  ok(zone_are_equal(&scenario.zones[0], &zone),
+  ok(zone_are_equal(scenario->zones, zone),
      "first zone of scenario is equal to the provided zone");
 
-  // Teardown
-  scenario_free(&scenario);
-  zone_free(&zone);
-  timeline_free(&timeline);
+  scenario_with_zone_example_free(&example);
 }
 
 /**
- * Tests a scenario with one zone
+ * Tests the scenario_to_json function on an example of scenario with zone
  */
-void test_one_zone_scenario(void) {
+void test_scenario_with_zone_to_json(void) {
+  diag("Testing scenario_to_json");
+  struct ScenarioWithZoneExample example;
+  scenario_with_zone_example_initialize(&example);
+  const struct Timeline* timeline = &example.timeline;
+  const struct Scenario* scenario = &example.scenario;
+  const struct Zone* zone = &example.zone;
+
+  json_t* j_scenario = scenario_to_json(scenario);
+  test_scenario_json_shape(j_scenario);
+  const json_t* j_plants = json_object_get(j_scenario, "plants");
+  const json_t* j_timeline = json_object_get(j_scenario, "timeline");
+  const json_t* j_zones = json_object_get(j_scenario, "zones");
+  cmp_ok(json_array_size(j_plants), "==", 0, "size of array \"plants\" is 0");
+  json_t* j_source_timeline = timeline_to_json(timeline);
+  ok(json_equal(j_timeline, j_source_timeline),
+     "timeline and source timeline are equal as json values");
+  cmp_ok(json_array_size(j_zones), "==", 1, "size of array \"zones\" is 1");
+  const json_t* j_zone = json_array_get(j_zones, 0);
+  json_t* j_source_zone = zone_to_json(zone);
+  ok(json_equal(j_zone, j_source_zone),
+     "zone and source zone are equal as json values");
+
+  json_decref(j_source_timeline);
+  json_decref(j_source_zone);
+  json_decref(j_scenario);
+  scenario_with_zone_example_free(&example);
+}
+
+/**
+ * Tests a scenario with zone
+ */
+void test_scenario_with_zone(void) {
   test_scenario_add_zone();
+  test_scenario_with_zone_to_json();
 }
 
-// Scenario with one plant
-// =======================
+// Scenario with plant and zone
+// ============================
+
+// A scenario with plant and zone
+struct ScenarioWithPlantAndZoneExample {
+  struct Plant plant;       // The plant
+  struct Scenario scenario; // The scenario
+  struct Timeline timeline; // The timeline
+  struct Zone zone;         // The zone
+};
 
 /**
- * Tests the scenario_add_plant function
+ * Initializes an example of a scenario with plant and zone
+ *
+ * @param example  The example to initialize
  */
-void test_scenario_add_plant(void) {
-  diag("Testing scenario_add_plant");
-
-  // Setup
-  diag("Building a scenario with one plant and one zone");
+void scenario_with_plant_and_zone_initialize(
+  struct ScenarioWithPlantAndZoneExample* example) {
+  diag("Building a scenario with one zone");
   int durations[] = {10, 30, 60};
-  struct Timeline timeline;
-  timeline_initialize(&timeline, 3, durations);
+  timeline_initialize(&example->timeline, 3, durations);
   mw expected_demands[] = {5.0, 6.0, 7.0};
-  struct Zone zone;
-  zone_initialize(&zone, "Z", &timeline, expected_demands);
+  zone_initialize(&example->zone, "Z", &example->timeline, expected_demands);
   mw min_powers[] = {1.0, 2.0, 3.0},
      max_powers[] = {7.0, 8.0, 9.0};
   struct Plant plant;
-  plant_initialize(&plant, "P", &timeline, &zone, min_powers, max_powers);
+  plant_initialize(&example->plant,
+                   "P",
+                   &example->timeline,
+                   &example->zone,
+                   min_powers,
+                   max_powers);
   struct Scenario scenario;
-  scenario_initialize(&scenario, &timeline);
-  scenario_add_zone(&scenario, &zone);
-  scenario_add_plant(&scenario, &plant);
-
-  // Checks
-  cmp_ok(scenario.num_plants, "==", 1,
-         "number of plants in scenario is 1");
-  ok(plant_are_equal(&scenario.plants[0], &plant),
-     "first scenario plant is equal to the provided plant");
-  cmp_ok(scenario.num_zones, "==", 1,
-         "number of zones in scenario is 1");
-  ok(zone_are_equal(&scenario.zones[0], &zone),
-     "first scenario zone is equal to the provided zone");
-
-  // Teardown
-  scenario_free(&scenario);
-  plant_free(&plant);
-  zone_free(&zone);
-  timeline_free(&timeline);
+  scenario_initialize(&example->scenario, &example->timeline);
+  scenario_add_zone(&example->scenario, &example->zone);
+  scenario_add_plant(&example->scenario, &example->plant);
 }
 
 /**
- * Tests a scenario with one zone and one plant
+ * Frees a one zone scenario
+ *
+ * @param example  The example to free
  */
-void test_one_zone_and_one_plant_scenario(void) {
+void scenario_with_plant_and_zone_free(
+  struct ScenarioWithPlantAndZoneExample* example) {
+  scenario_free(&example->scenario);
+  plant_free(&example->plant);
+  zone_free(&example->zone);
+  timeline_free(&example->timeline);
+}
+/**
+ * Tests the scenario_add_plant function on a scenario with plant and zone
+ */
+void test_scenario_add_plant(void) {
+  diag("Testing scenario_add_plant");
+  diag("Building a scenario with one plant and one zone");
+  struct ScenarioWithPlantAndZoneExample example;
+  scenario_with_plant_and_zone_initialize(&example);
+  const struct Plant* plant = &example.plant;
+  const struct Scenario* scenario = &example.scenario;
+  const struct Timeline* timeline = &example.timeline;
+  const struct Zone* zone = &example.zone;
+
+  cmp_ok(scenario->num_plants, "==", 1,
+         "number of plants in scenario is 1");
+  ok(plant_are_equal(&scenario->plants[0], plant),
+     "first scenario plant is equal to the provided plant");
+  cmp_ok(scenario->num_zones, "==", 1,
+         "number of zones in scenario is 1");
+  ok(zone_are_equal(&scenario->zones[0], zone),
+     "first scenario zone is equal to the provided zone");
+
+  scenario_with_plant_and_zone_free(&example);
+}
+
+/**
+ * Tests the scenario_to_json function on an example of scenario with plant and
+ * zone
+ */
+void test_scenario_with_plant_and_zone_to_json(void) {
+  diag("Testing scenario_to_json");
+  struct ScenarioWithPlantAndZoneExample example;
+  scenario_with_plant_and_zone_initialize(&example);
+  const struct Plant* plant = &example.plant;
+  const struct Timeline* timeline = &example.timeline;
+  const struct Scenario* scenario = &example.scenario;
+  const struct Zone* zone = &example.zone;
+
+  json_t* j_scenario = scenario_to_json(scenario);
+  test_scenario_json_shape(j_scenario);
+  const json_t* j_plants = json_object_get(j_scenario, "plants");
+  const json_t* j_timeline = json_object_get(j_scenario, "timeline");
+  const json_t* j_zones = json_object_get(j_scenario, "zones");
+  cmp_ok(json_array_size(j_plants), "==", 1, "size of array \"plants\" is 0");
+  const json_t* j_plant = json_array_get(j_plants, 0);
+  json_t* j_source_plant = plant_to_json(plant);
+  ok(json_equal(j_plant, j_source_plant),
+     "plant and source plant are equal as json values");
+  json_t* j_source_timeline = timeline_to_json(timeline);
+  ok(json_equal(j_timeline, j_source_timeline),
+     "timeline and source timeline are equal as json values");
+  cmp_ok(json_array_size(j_zones), "==", 1, "size of array \"zones\" is 1");
+  const json_t* j_zone = json_array_get(j_zones, 0);
+  json_t* j_source_zone = zone_to_json(zone);
+  ok(json_equal(j_zone, j_source_zone),
+     "zone and source zone are equal as json values");
+
+  json_decref(j_source_timeline);
+  json_decref(j_source_plant);
+  json_decref(j_source_zone);
+  json_decref(j_scenario);
+  scenario_with_plant_and_zone_free(&example);
+}
+
+/**
+ * Tests a scenario with one plant and zone
+ */
+void test_scenario_with_plant_and_zone(void) {
   test_scenario_add_plant();
+  test_scenario_with_plant_and_zone_to_json();
 }
 
 // Main
@@ -256,7 +404,7 @@ void test_one_zone_and_one_plant_scenario(void) {
 int main(void) {
   test_scenario_are_equal();
   test_empty_scenario();
-  test_one_zone_scenario();
-  test_one_zone_and_one_plant_scenario();
+  test_scenario_with_zone();
+  test_scenario_with_plant_and_zone();
   done_testing();
 }
