@@ -173,11 +173,33 @@ void test_empty_scenario_to_json(void) {
 }
 
 /**
+ * Tests the scenario_from_json function on an example of empty scenario
+ */
+void test_empty_scenario_from_json(void) {
+  diag("Testing scenario_from_json");
+  struct EmptyScenarioExample example;
+  empty_scenario_example_initialize(&example);
+  const struct Timeline* timeline = &example.timeline;
+  const struct Scenario* scenario = &example.scenario;
+
+  json_t* j_scenario = scenario_to_json(scenario);
+  struct Scenario scenario_from_j;
+  scenario_from_json(&scenario_from_j, j_scenario);
+  ok(scenario_are_equal(scenario, &scenario_from_j),
+     "manually built scenario and JSON scenario are equal");
+
+  json_decref(j_scenario);
+  scenario_free(&scenario_from_j);
+  empty_scenario_example_free(&example);
+}
+
+/**
  * Tests an example of empty scenario
  */
 void test_empty_scenario(void) {
   test_empty_scenario_initialize();
   test_empty_scenario_to_json();
+  test_empty_scenario_from_json();
 }
 
 // Scenario with zone

@@ -8,6 +8,11 @@
 #include "constants.h"
 #include "timeline.h"
 
+// JSON keys
+// ---------
+
+#define JSON_SCENARIO_TIMELINE "timeline"
+
 // Type
 // ----
 
@@ -30,11 +35,19 @@ struct Scenario {
 /**
  * Initializes a scenario
  *
- * @param scenario  The scenario
+ * @param scenario  The scenario to initialize
  * @param timeline  The reference timeline
  */
 void scenario_initialize(struct Scenario* scenario,
                          const struct Timeline* timeline);
+
+/**
+ * Initializes a scenario from a JSON value
+ *
+ * @param scenario  The scenario to initialize
+ * @param j         The JSON value
+ */
+void scenario_from_json(struct Scenario* scenario, json_t* j);
 
 // Destruction
 // -----------

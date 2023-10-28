@@ -4,6 +4,7 @@
 #include <stdlib.h>
 
 #include "timeline.h"
+#include "validation.h"
 
 // Creation
 // --------
@@ -13,6 +14,17 @@ void scenario_initialize(struct Scenario* scenario,
   timeline_copy(&scenario->timeline, timeline);
   scenario->num_plants = 0;
   scenario->num_zones = 0;
+}
+
+void scenario_from_json(struct Scenario* scenario, json_t* j) {
+  ensure_json_is_object(j);
+  ensure_json_object_contains_key(j, JSON_SCENARIO_TIMELINE);
+  json_t* j_timeline = json_object_get(j, JSON_SCENARIO_TIMELINE);
+  struct Timeline timeline;
+  timeline_from_json(&timeline, j_timeline);
+  scenario_initialize(scenario, &timeline);
+  timeline_free(&timeline);
+  json_decref(j_timeline);
 }
 
 // Destruction
