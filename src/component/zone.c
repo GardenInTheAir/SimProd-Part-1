@@ -22,6 +22,10 @@ void zone_initialize(struct Zone* zone,
          timeline->num_future_timesteps * sizeof(mw));
 }
 
+void zone_copy(struct Zone* dest, const struct Zone* src) {
+  zone_initialize(dest, src->id, src->timeline, src->expected_demands);
+}
+
 void zone_from_json(struct Zone* zone,
                     const struct Timeline* timeline,
                     json_t* j) {

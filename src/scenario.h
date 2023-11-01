@@ -12,6 +12,7 @@
 // ---------
 
 #define JSON_SCENARIO_TIMELINE "timeline"
+#define JSON_SCENARIO_ZONES "zones"
 
 // Type
 // ----

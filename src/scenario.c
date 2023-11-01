@@ -6,8 +6,8 @@
 #include "timeline.h"
 #include "validation.h"
 
-// Creation
-// --------
+// Initialization
+// --------------
 
 void scenario_initialize(struct Scenario* scenario,
                          const struct Timeline* timeline) {
@@ -24,13 +24,26 @@ void scenario_from_json(struct Scenario* scenario, json_t* j) {
   timeline_from_json(&timeline, j_timeline);
   scenario_initialize(scenario, &timeline);
   timeline_free(&timeline);
-  json_decref(j_timeline);
+  const json_t* j_zones = json_object_get(j, JSON_SCENARIO_ZONES);
+  if (j_zones != NULL) {
+    ensure_json_is_array(j_zones);
+    int num_zones = json_array_size(j_zones);
+    for (int z = 0; z < num_zones; ++z) {
+      json_t* j_zone = json_array_get(j_zones, z);
+      struct Zone zone;
+      zone_from_json(&zone, &scenario->timeline, j_zone);
+      scenario_add_zone(scenario, &zone);
+      zone_free(&zone);
+    }
+  }
 }
 
 // Destruction
 // -----------
 
 void scenario_free(struct Scenario* scenario) {
+  for (int z = 0; z < scenario->num_zones; ++z)
+    zone_free(scenario->zones + z);
   timeline_free(&scenario->timeline);
 }
 
@@ -44,7 +57,8 @@ void scenario_add_plant(struct Scenario* scenario,
 
 void scenario_add_zone(struct Scenario* scenario,
                        const struct Zone* zone) {
-  scenario->zones[scenario->num_zones++] = *zone;
+  zone_copy(scenario->zones + scenario->num_zones, zone);
+  ++scenario->num_zones;
 }
 
 // Accessors

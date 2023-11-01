@@ -291,11 +291,34 @@ void test_scenario_with_zone_to_json(void) {
 }
 
 /**
+ * Tests the scenario_from_json function on an example of scenario with zone
+ */
+void test_scenario_with_zone_from_json(void) {
+  diag("Testing scenario_from_json");
+  struct ScenarioWithZoneExample example;
+  scenario_with_zone_example_initialize(&example);
+  const struct Timeline* timeline = &example.timeline;
+  const struct Scenario* scenario = &example.scenario;
+  const struct Zone* zone = &example.zone;
+
+  json_t* j_scenario = scenario_to_json(scenario);
+  struct Scenario scenario_from_j;
+  scenario_from_json(&scenario_from_j, j_scenario);
+  ok(scenario_are_equal(scenario, &scenario_from_j),
+     "manually built scenario and JSON scenario are equal");
+
+  json_decref(j_scenario);
+  scenario_free(&scenario_from_j);
+  scenario_with_zone_example_free(&example);
+}
+
+/**
  * Tests a scenario with zone
  */
 void test_scenario_with_zone(void) {
   test_scenario_add_zone();
   test_scenario_with_zone_to_json();
+  test_scenario_with_zone_from_json();
 }
 
 // Scenario with plant and zone

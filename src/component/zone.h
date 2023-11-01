@@ -43,6 +43,14 @@ void zone_initialize(struct Zone* zone,
                      const mw* expected_demands);
 
 /**
+ * Initializes a zone from another one
+ *
+ * @param dest  The destination zone
+ * @param src   The source zone
+ */
+void zone_copy(struct Zone* dest, const struct Zone* src);
+
+/**
  * Initializes a zone from a JSON value
  *
  * @param zone      The zone to initialize
