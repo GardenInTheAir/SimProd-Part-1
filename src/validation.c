@@ -55,8 +55,8 @@ void ensure_json_is_array_of_numbers(const json_t* j) {
   ensure_json_is_array(j);
   int size = json_array_size(j);
   for (int i = 0; i < size; ++i)
-    if (!json_is_real(json_array_get(j, i))) {
-      fprintf(stderr, "The value at index %d of JSON array is not a real\n", i);
+    if (!json_is_number(json_array_get(j, i))) {
+      fprintf(stderr, "The value at index %d of JSON array is not a number\n", i);
       exit(1);
     }
 }
