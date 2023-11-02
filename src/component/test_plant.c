@@ -114,6 +114,36 @@ void test_plant_are_equal(void) {
 }
 
 /**
+ * Tests the plant_copy function
+ */
+void test_plant_copy(void) {
+  diag("Testing plant_copy");
+
+  // Setup
+  int durations[] = {10, 30, 60};
+  struct Timeline timeline;
+  timeline_initialize(&timeline, 3, durations);
+  mw expected_demands[] = {5.0, 10.0, 8.0};
+  struct Zone zone;
+  zone_initialize(&zone, "Z", &timeline, expected_demands);
+  mw min_powers[] = {2.0, 3.0, 4.0};
+  mw max_powers[] = {7.0, 8.0, 9.0};
+  struct Plant plant1, plant2;
+  plant_initialize(&plant1, "P", &timeline, &zone, min_powers, max_powers);
+  plant_copy(&plant2, &plant1);
+
+  // Checks
+  ok(plant_are_equal(&plant1, &plant2),
+     "copied plant is equal to original plant");
+
+  // Teardown
+  zone_free(&zone);
+  plant_free(&plant1);
+  plant_free(&plant2);
+  timeline_free(&timeline);
+}
+
+/**
  * Tests the plant_to_json function
  */
 void test_plant_to_json(void) {

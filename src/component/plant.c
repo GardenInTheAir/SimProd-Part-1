@@ -25,6 +25,15 @@ void plant_initialize(struct Plant* plant,
          timeline->num_future_timesteps * sizeof(mw));
 }
 
+void plant_copy(struct Plant* dest, const struct Plant* src) {
+  plant_initialize(dest,
+                   src->id,
+                   src->timeline,
+                   src->zone,
+                   src->min_powers,
+                   src->max_powers);
+}
+
 void plant_from_json(struct Plant* plant,
                      const struct Timeline* timeline,
                      const struct Zone* zone,

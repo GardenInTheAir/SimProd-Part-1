@@ -51,6 +51,14 @@ void plant_initialize(struct Plant* plant,
                       const mw* max_powers);
 
 /**
+ * Initializes a plant from another one
+ *
+ * @param dest  The destination plant
+ * @param src   The source plant
+ */
+void plant_copy(struct Plant* dest, const struct Plant* src);
+
+/**
  * Initializes a plant from a JSON value
  *
  * @param plant     The plant to initialize
