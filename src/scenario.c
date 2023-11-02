@@ -6,6 +6,28 @@
 #include "timeline.h"
 #include "validation.h"
 
+// Helpers
+// -------
+
+/**
+ * Adds zones from a JSON value to a scenario
+ *
+ * @param scenario  The scenario to which the zones are added
+ * @param j_zones   The JSON value containing the zones
+ */
+void scenario_add_zones_from_json(struct Scenario* scenario,
+                                  const json_t* j_zones) {
+  ensure_json_is_array(j_zones);
+  int num_zones = json_array_size(j_zones);
+  for (int z = 0; z < num_zones; ++z) {
+    json_t* j_zone = json_array_get(j_zones, z);
+    struct Zone zone;
+    zone_from_json(&zone, &scenario->timeline, j_zone);
+    scenario_add_zone(scenario, &zone);
+    zone_free(&zone);
+  }
+}
+
 // Initialization
 // --------------
 
@@ -25,17 +47,8 @@ void scenario_from_json(struct Scenario* scenario, json_t* j) {
   scenario_initialize(scenario, &timeline);
   timeline_free(&timeline);
   const json_t* j_zones = json_object_get(j, JSON_SCENARIO_ZONES);
-  if (j_zones != NULL) {
-    ensure_json_is_array(j_zones);
-    int num_zones = json_array_size(j_zones);
-    for (int z = 0; z < num_zones; ++z) {
-      json_t* j_zone = json_array_get(j_zones, z);
-      struct Zone zone;
-      zone_from_json(&zone, &scenario->timeline, j_zone);
-      scenario_add_zone(scenario, &zone);
-      zone_free(&zone);
-    }
-  }
+  if (j_zones != NULL)
+    scenario_add_zones_from_json(scenario, j_zones);
 }
 
 // Destruction
