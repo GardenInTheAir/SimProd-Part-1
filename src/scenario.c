@@ -151,10 +151,10 @@ json_t* scenario_to_json(const struct Scenario* scenario) {
   for (int z = 0; z < scenario->num_zones; ++z)
     json_array_append_new(jzones, zone_to_json(&scenario->zones[z]));
   return json_pack("{s:o,s:o,s:o}",
-                   JSON_SCENARIO_TIMELINE,
-                   timeline_to_json(&scenario->timeline),
                    JSON_SCENARIO_PLANTS,
                    jplants,
+                   JSON_SCENARIO_TIMELINE,
+                   timeline_to_json(&scenario->timeline),
                    JSON_SCENARIO_ZONES,
                    jzones);
 }

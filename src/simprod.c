@@ -97,21 +97,24 @@ void process_plan_target(void) {
  * @param argv  The application arguments
  */
 void process_scenario_target(int argc, char* argv[]) {
-  json_t* j;
+  json_t* json_output;
   if (argc == 2) {
     struct Scenario scenario;
     initialize_empty_scenario(&scenario);
-    j = scenario_to_json(&scenario);
+    json_output = scenario_to_json(&scenario);
     scenario_free(&scenario);
   } else {
     const char* input_filename = argv[2];
     json_error_t error;
-    j = json_load_file(input_filename, 0, &error);
-    if (!j) report_error_loading_json_from_file(error);
+    json_t* json_input = json_load_file(input_filename, 0, &error);
+    if (!json_input) report_error_loading_json_from_file(error);
+    struct Scenario scenario;
+    scenario_from_json(&scenario, json_input);
+    json_output = scenario_to_json(&scenario);
   }
-  json_dumpf(j, stdout, JSON_INDENT(2));
+  json_dumpf(json_output, stdout, JSON_INDENT(2));
   printf("\n");
-  json_decref(j);
+  json_decref(json_output);
 }
 
 // Main
