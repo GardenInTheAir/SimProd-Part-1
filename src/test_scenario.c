@@ -179,7 +179,6 @@ void test_empty_scenario_from_json(void) {
   diag("Testing scenario_from_json");
   struct EmptyScenarioExample example;
   empty_scenario_example_initialize(&example);
-  const struct Timeline* timeline = &example.timeline;
   const struct Scenario* scenario = &example.scenario;
 
   json_t* j_scenario = scenario_to_json(scenario);
@@ -297,9 +296,7 @@ void test_scenario_with_zone_from_json(void) {
   diag("Testing scenario_from_json");
   struct ScenarioWithZoneExample example;
   scenario_with_zone_example_initialize(&example);
-  const struct Timeline* timeline = &example.timeline;
   const struct Scenario* scenario = &example.scenario;
-  const struct Zone* zone = &example.zone;
 
   json_t* j_scenario = scenario_to_json(scenario);
   struct Scenario scenario_from_j;
@@ -339,21 +336,19 @@ struct ScenarioWithPlantAndZoneExample {
  */
 void scenario_with_plant_and_zone_initialize(
   struct ScenarioWithPlantAndZoneExample* example) {
-  diag("Building a scenario with one zone");
+  diag("Building a scenario with one plant and one zone");
   int durations[] = {10, 30, 60};
   timeline_initialize(&example->timeline, 3, durations);
   mw expected_demands[] = {5.0, 6.0, 7.0};
   zone_initialize(&example->zone, "Z", &example->timeline, expected_demands);
   mw min_powers[] = {1.0, 2.0, 3.0},
      max_powers[] = {7.0, 8.0, 9.0};
-  struct Plant plant;
   plant_initialize(&example->plant,
                    "P",
                    &example->timeline,
                    &example->zone,
                    min_powers,
                    max_powers);
-  struct Scenario scenario;
   scenario_initialize(&example->scenario, &example->timeline);
   scenario_add_zone(&example->scenario, &example->zone);
   scenario_add_plant(&example->scenario, &example->plant);
@@ -376,7 +371,6 @@ void scenario_with_plant_and_zone_free(
  */
 void test_scenario_add_plant(void) {
   diag("Testing scenario_add_plant");
-  diag("Building a scenario with one plant and one zone");
   struct ScenarioWithPlantAndZoneExample example;
   scenario_with_plant_and_zone_initialize(&example);
   const struct Plant* plant = &example.plant;
@@ -436,11 +430,33 @@ void test_scenario_with_plant_and_zone_to_json(void) {
 }
 
 /**
+ * Tests the scenario_from_json function on an example of scenario with plant
+ * and zone
+ */
+void test_scenario_with_plant_and_zone_from_json(void) {
+  diag("Testing scenario_from_json");
+  struct ScenarioWithPlantAndZoneExample example;
+  scenario_with_plant_and_zone_initialize(&example);
+  const struct Scenario* scenario = &example.scenario;
+
+  json_t* j_scenario = scenario_to_json(scenario);
+  struct Scenario scenario_from_j;
+  scenario_from_json(&scenario_from_j, j_scenario);
+  ok(scenario_are_equal(scenario, &scenario_from_j),
+     "manually built scenario and JSON scenario are equal");
+  json_decref(j_scenario);
+
+  scenario_free(&scenario_from_j);
+  scenario_with_plant_and_zone_free(&example);
+}
+
+/**
  * Tests a scenario with one plant and zone
  */
 void test_scenario_with_plant_and_zone(void) {
   test_scenario_add_plant();
   test_scenario_with_plant_and_zone_to_json();
+  test_scenario_with_plant_and_zone_from_json();
 }
 
 // Main

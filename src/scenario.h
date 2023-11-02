@@ -11,6 +11,7 @@
 // JSON keys
 // ---------
 
+#define JSON_SCENARIO_PLANTS "plants"
 #define JSON_SCENARIO_TIMELINE "timeline"
 #define JSON_SCENARIO_ZONES "zones"
 
@@ -83,6 +84,18 @@ void scenario_add_plant(struct Scenario* scenario,
 
 // Accessors
 // ---------
+
+/**
+ * Returns the zone of a scenario with given identifier
+ *
+ * If no zone has the given identifier, returns NULL.
+ *
+ * @param scenario  The scenario
+ * @param id        The identifier of the zone
+ * @return          The zone with given identifier or NULL
+ */
+const struct Zone* scenario_zone_by_id(const struct Scenario* scenario,
+                                       const char* id);
 
 /**
  * Indicates if two scenarios are equal
