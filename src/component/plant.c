@@ -108,7 +108,7 @@ void plant_print(const struct Plant* plant) {
   printf("  Maximum powers: ");
   for (int t = 0; t < plant->timeline->num_future_timesteps; ++t) {
     if (t > 0) printf(", ");
-    printf("%f", plant->min_powers[t]);
+    printf("%f", plant->max_powers[t]);
   }
   printf("\n");
 }
