@@ -19,6 +19,10 @@ void link_initialize(struct Link* link,
   link->target = target;
 }
 
+void link_copy(struct Link* dest, const struct Link* src) {
+  link_initialize(dest, src->id, src->source, src->target);
+}
+
 void link_from_json(struct Link* link,
                      const struct Zone* source,
                      const struct Zone* target,

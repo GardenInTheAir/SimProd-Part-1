@@ -11,6 +11,31 @@
 // -------
 
 /**
+ * Adds links from a JSON value to a scenario
+ *
+ * @param scenario  The scenario to which the links are added
+ * @param j_links   The JSON value containing the links
+ */
+void scenario_add_links_from_json(struct Scenario* scenario,
+                                  const json_t* j_links) {
+  ensure_json_is_array(j_links);
+  int num_links = json_array_size(j_links);
+  for (int l = 0; l < num_links; ++l) {
+    json_t* j_link = json_array_get(j_links, l);
+    const char* source_z_id = json_string_value(
+      json_object_get(j_link, JSON_LINK_SOURCE));
+    const char* target_z_id = json_string_value(
+      json_object_get(j_link, JSON_LINK_TARGET));
+    const struct Zone* source_zone = scenario_zone_by_id(scenario, source_z_id);
+    const struct Zone* target_zone = scenario_zone_by_id(scenario, target_z_id);
+    struct Link link;
+    link_from_json(&link, source_zone, target_zone, j_link);
+    scenario_add_link(scenario, &link);
+    link_free(&link);
+  }
+}
+
+/**
  * Adds plants from a JSON value to a scenario
  *
  * @param scenario  The scenario to which the plants are added
@@ -57,6 +82,7 @@ void scenario_add_zones_from_json(struct Scenario* scenario,
 void scenario_initialize(struct Scenario* scenario,
                          const struct Timeline* timeline) {
   timeline_copy(&scenario->timeline, timeline);
+  scenario->num_links = 0;
   scenario->num_plants = 0;
   scenario->num_zones = 0;
 }
@@ -72,6 +98,9 @@ void scenario_from_json(struct Scenario* scenario, json_t* j) {
   const json_t* j_zones = json_object_get(j, JSON_SCENARIO_ZONES);
   if (j_zones != NULL)
     scenario_add_zones_from_json(scenario, j_zones);
+  const json_t* j_links = json_object_get(j, JSON_SCENARIO_LINKS);
+  if (j_links != NULL)
+    scenario_add_links_from_json(scenario, j_links);
   const json_t* j_plants = json_object_get(j, JSON_SCENARIO_PLANTS);
   if (j_plants != NULL)
     scenario_add_plants_from_json(scenario, j_plants);
@@ -90,6 +119,11 @@ void scenario_free(struct Scenario* scenario) {
 
 // Modifiers
 // ---------
+
+void scenario_add_link(struct Scenario* scenario, const struct Link* link) {
+  link_copy(scenario->links + scenario->num_links, link);
+  ++scenario->num_links;
+}
 
 void scenario_add_plant(struct Scenario* scenario,
                         const struct Plant* plant) {
@@ -118,6 +152,11 @@ bool scenario_are_equal(const struct Scenario* scenario1,
                         const struct Scenario* scenario2) {
   if (!timeline_are_equal(&scenario1->timeline, &scenario2->timeline))
     return false;
+  if (scenario1->num_links != scenario2->num_links)
+    return false;
+  for (int l = 0; l < scenario1->num_links; ++l)
+    if (!link_are_equal(scenario1->links + l, scenario2->links + l))
+      return false;
   if (scenario1->num_plants != scenario2->num_plants)
     return false;
   for (int p = 0; p < scenario1->num_plants; ++p)
@@ -144,13 +183,18 @@ void scenario_print(const struct Scenario* scenario) {
 // ------------------
 
 json_t* scenario_to_json(const struct Scenario* scenario) {
+  json_t* jlinks = json_array();
+  for (int l = 0; l < scenario->num_links; ++l)
+    json_array_append_new(jlinks, link_to_json(scenario->links + l));
   json_t* jplants = json_array();
   for (int p = 0; p < scenario->num_plants; ++p)
-    json_array_append_new(jplants, plant_to_json(&scenario->plants[p]));
+    json_array_append_new(jplants, plant_to_json(scenario->plants + p));
   json_t* jzones = json_array();
   for (int z = 0; z < scenario->num_zones; ++z)
-    json_array_append_new(jzones, zone_to_json(&scenario->zones[z]));
-  return json_pack("{s:o,s:o,s:o}",
+    json_array_append_new(jzones, zone_to_json(scenario->zones + z));
+  return json_pack("{s:o,s:o,s:o,s:o}",
+                   JSON_SCENARIO_LINKS,
+                   jlinks,
                    JSON_SCENARIO_PLANTS,
                    jplants,
                    JSON_SCENARIO_TIMELINE,

@@ -44,6 +44,14 @@ void link_initialize(struct Link* link,
                      const struct Zone* target);
 
 /**
+ * Initializes a link from another one
+ *
+ * @param dest  The destination link
+ * @param src   The source link
+ */
+void link_copy(struct Link* dest, const struct Link* src);
+
+/**
  * Initializes a link from a JSON value
  *
  * @param link    The link to initialize
@@ -52,8 +60,8 @@ void link_initialize(struct Link* link,
  * @param j       The JSON value
  */
 void link_from_json(struct Link* link,
-                     const struct Zone* source,
-                     const struct Zone* target,
+                    const struct Zone* source,
+                    const struct Zone* target,
                     json_t* j);
 
 // Destruction

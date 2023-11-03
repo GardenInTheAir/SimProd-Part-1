@@ -42,7 +42,7 @@ void zone_from_json(struct Zone* zone,
   const char* id = json_string_value(json_object_get(j, JSON_ZONE_ID));
   mw expected_demands[timeline->num_future_timesteps];
   for (int t = 0; t < timeline->num_future_timesteps; ++t)
-    expected_demands[t] = json_real_value(json_array_get(j_demands, t));
+    expected_demands[t] = json_number_value(json_array_get(j_demands, t));
   zone_initialize(zone, id, timeline, expected_demands);
 }
 
@@ -84,7 +84,7 @@ json_t* zone_to_json(const struct Zone* zone) {
   json_t* jdemands = json_array();
   for (int t = 0; t < zone->timeline->num_future_timesteps; ++t)
     json_array_append_new(jdemands, json_real(zone->expected_demands[t]));
-  return json_pack("{s:s,s:o}",
-                   JSON_ZONE_ID, zone->id,
-                   JSON_ZONE_EXPECTED_DEMANDS, jdemands);
+  return json_pack("{s:o,s:s}",
+                   JSON_ZONE_EXPECTED_DEMANDS, jdemands,
+                   JSON_ZONE_ID, zone->id);
 }

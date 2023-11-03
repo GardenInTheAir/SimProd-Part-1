@@ -63,8 +63,8 @@ void plant_from_json(struct Plant* plant,
   mw min_powers[timeline->num_future_timesteps];
   mw max_powers[timeline->num_future_timesteps];
   for (int t = 0; t < timeline->num_future_timesteps; ++t) {
-    min_powers[t] = json_real_value(json_array_get(j_min_powers, t));
-    max_powers[t] = json_real_value(json_array_get(j_max_powers, t));
+    min_powers[t] = json_number_value(json_array_get(j_min_powers, t));
+    max_powers[t] = json_number_value(json_array_get(j_max_powers, t));
   }
   plant_initialize(plant, id, timeline, zone, min_powers, max_powers);
 }
@@ -123,9 +123,9 @@ json_t* plant_to_json(const struct Plant* plant) {
     json_array_append_new(j_min_powers, json_real(plant->min_powers[t]));
     json_array_append_new(j_max_powers, json_real(plant->max_powers[t]));
   }
-  return json_pack("{s:s,s:s,s:o,s:o}",
+  return json_pack("{s:s,s:o,s:o,s:s}",
                    "id", plant->id,
-                   "zone", plant->zone->id,
+                   "max-powers", j_max_powers,
                    "min-powers", j_min_powers,
-                   "max-powers", j_max_powers);
+                   "zone", plant->zone->id);
 }
