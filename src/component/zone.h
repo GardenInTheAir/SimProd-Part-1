@@ -8,6 +8,12 @@
 #include "constants.h"
 #include "unit.h"
 
+// JSON keys
+// ---------
+
+#define JSON_ZONE_ID "id"
+#define JSON_ZONE_EXPECTED_DEMANDS "expected-demands"
+
 // Type
 // ----
 
@@ -35,6 +41,25 @@ void zone_initialize(struct Zone* zone,
                      const char* id,
                      const struct Timeline* timeline,
                      const mw* expected_demands);
+
+/**
+ * Initializes a zone from another one
+ *
+ * @param dest  The destination zone
+ * @param src   The source zone
+ */
+void zone_copy(struct Zone* dest, const struct Zone* src);
+
+/**
+ * Initializes a zone from a JSON value
+ *
+ * @param zone      The zone to initialize
+ * @param timeline  The reference timeline of the zone
+ * @param j         The JSON value
+ */
+void zone_from_json(struct Zone* zone,
+                    const struct Timeline* timeline,
+                    json_t* j);
 
 // Destruction
 // -----------

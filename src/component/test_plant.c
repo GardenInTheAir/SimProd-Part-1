@@ -106,10 +106,41 @@ void test_plant_are_equal(void) {
   plant_free(&plant4);
   plant_free(&plant5);
   plant_free(&plant6);
+  plant_free(&plant7);
   zone_free(&zone1);
   zone_free(&zone2);
   timeline_free(&timeline1);
   timeline_free(&timeline2);
+}
+
+/**
+ * Tests the plant_copy function
+ */
+void test_plant_copy(void) {
+  diag("Testing plant_copy");
+
+  // Setup
+  int durations[] = {10, 30, 60};
+  struct Timeline timeline;
+  timeline_initialize(&timeline, 3, durations);
+  mw expected_demands[] = {5.0, 10.0, 8.0};
+  struct Zone zone;
+  zone_initialize(&zone, "Z", &timeline, expected_demands);
+  mw min_powers[] = {2.0, 3.0, 4.0};
+  mw max_powers[] = {7.0, 8.0, 9.0};
+  struct Plant plant1, plant2;
+  plant_initialize(&plant1, "P", &timeline, &zone, min_powers, max_powers);
+  plant_copy(&plant2, &plant1);
+
+  // Checks
+  ok(plant_are_equal(&plant1, &plant2),
+     "copied plant is equal to original plant");
+
+  // Teardown
+  zone_free(&zone);
+  plant_free(&plant1);
+  plant_free(&plant2);
+  timeline_free(&timeline);
 }
 
 /**
@@ -170,9 +201,42 @@ void test_plant_to_json(void) {
   timeline_free(&timeline);
 }
 
+/**
+ * Tests the plant_from_json function
+ */
+void test_plant_from_json(void) {
+  diag("Testing plant_from_json");
+
+  // Setup
+  int durations[] = {10, 30, 60};
+  struct Timeline timeline;
+  timeline_initialize(&timeline, 3, durations);
+  mw expected_demands[] = {5.0, 10.0, 8.0};
+  struct Zone zone;
+  zone_initialize(&zone, "Z", &timeline, expected_demands);
+  mw min_powers[] = {2.0, 3.0, 4.0};
+  mw max_powers[] = {7.0, 8.0, 9.0};
+  struct Plant plant, json_plant;
+  plant_initialize(&plant, "P", &timeline, &zone, min_powers, max_powers);
+  json_t* j = plant_to_json(&plant);
+  plant_from_json(&json_plant, &timeline, &zone, j);
+
+  // Checks
+  ok(plant_are_equal(&plant, &json_plant),
+     "manually built plant and JSON plant are equal");
+
+  // Teardown
+  json_decref(j);
+  plant_free(&plant);
+  plant_free(&json_plant);
+  zone_free(&zone);
+  timeline_free(&timeline);
+}
+
 int main(void) {
   test_plant_initialize();
   test_plant_are_equal();
   test_plant_to_json();
+  test_plant_from_json();
   done_testing();
 }

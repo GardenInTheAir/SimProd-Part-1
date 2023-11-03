@@ -33,6 +33,8 @@ add_executable(simprod
     src/component/plant.c
     src/component/zone.h
     src/component/zone.c
+    src/validation.c
+    src/validation.h
     src/plan.c
     src/plan.h
     src/scenario.c
@@ -44,6 +46,14 @@ target_include_directories(simprod
     PRIVATE src
             ${CMAKE_CURRENT_BINARY_DIR}/external/jansson/include)
 target_link_libraries(simprod jansson)
+
+# Examples
+# --------
+
+add_custom_target(copy-examples
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            ${CMAKE_CURRENT_SOURCE_DIR}/examples
+            ${CMAKE_CURRENT_BINARY_DIR}/examples)
 
 # Libtap
 # ------
@@ -62,6 +72,8 @@ macro(add_test_executable name path)
         src/component/plant.h
         src/component/zone.c
         src/component/zone.h
+        src/validation.c
+        src/validation.h
         src/plan.c
         src/plan.h
         src/scenario.c
@@ -111,3 +123,4 @@ add_custom_target(test-bats
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target plan-bats
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target scenario-bats
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target simprod-bats)
+add_dependencies(test-bats copy-examples)

@@ -5,6 +5,11 @@
 
 #include <jansson.h>
 
+// JSON keys
+// ---------
+
+#define JSON_TIMELINE_FUTURE_DURATIONS "future-durations"
+
 // Type
 // ----
 
@@ -36,6 +41,15 @@ void timeline_initialize(struct Timeline* timeline,
  * @param src   The source timeline
  */
 void timeline_copy(struct Timeline* dest, const struct Timeline* src);
+
+/**
+ * Initializes a timeline from a JSON value
+ *
+ * @param timeline  The timeline to initialize
+ * @param j         The JSON value
+ */
+void timeline_from_json(struct Timeline* timeline,
+                        json_t* j);
 
 // Destruction
 // -----------

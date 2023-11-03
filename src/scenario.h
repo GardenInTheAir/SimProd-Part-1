@@ -3,10 +3,19 @@
 
 #include <jansson.h>
 
+#include "component/link.h"
 #include "component/plant.h"
 #include "component/zone.h"
 #include "constants.h"
 #include "timeline.h"
+
+// JSON keys
+// ---------
+
+#define JSON_SCENARIO_LINKS "links"
+#define JSON_SCENARIO_PLANTS "plants"
+#define JSON_SCENARIO_TIMELINE "timeline"
+#define JSON_SCENARIO_ZONES "zones"
 
 // Type
 // ----
@@ -14,6 +23,10 @@
 struct Scenario {
   // The reference timeline
   struct Timeline timeline;
+  // The number of links considered in the scenario
+  unsigned int num_links;
+  // The links considered in the scenario
+  struct Link links[MAX_NUM_LINKS];
   // The number of plants considered in the scenario
   unsigned int num_plants;
   // The plants considered in the scenario
@@ -30,11 +43,19 @@ struct Scenario {
 /**
  * Initializes a scenario
  *
- * @param scenario  The scenario
+ * @param scenario  The scenario to initialize
  * @param timeline  The reference timeline
  */
 void scenario_initialize(struct Scenario* scenario,
                          const struct Timeline* timeline);
+
+/**
+ * Initializes a scenario from a JSON value
+ *
+ * @param scenario  The scenario to initialize
+ * @param j         The JSON value
+ */
+void scenario_from_json(struct Scenario* scenario, json_t* j);
 
 // Destruction
 // -----------
@@ -50,13 +71,12 @@ void scenario_free(struct Scenario* scenario);
 // ---------
 
 /**
- * Adds a zone to a scenario
+ * Adds a link to a scenario
  *
- * @param scenario  The scenario to which the zone is added
- * @param zone      The zone to add
+ * @param scenario  The scenario to which the link is added
+ * @param link      The link to add
  */
-void scenario_add_zone(struct Scenario* scenario,
-                       const struct Zone* zone);
+void scenario_add_link(struct Scenario* scenario, const struct Link* link);
 
 /**
  * Adds a plant to a scenario
@@ -67,8 +87,29 @@ void scenario_add_zone(struct Scenario* scenario,
 void scenario_add_plant(struct Scenario* scenario,
                         const struct Plant* plant);
 
+/**
+ * Adds a zone to a scenario
+ *
+ * @param scenario  The scenario to which the zone is added
+ * @param zone      The zone to add
+ */
+void scenario_add_zone(struct Scenario* scenario,
+                       const struct Zone* zone);
+
 // Accessors
 // ---------
+
+/**
+ * Returns the zone of a scenario with given identifier
+ *
+ * If no zone has the given identifier, returns NULL.
+ *
+ * @param scenario  The scenario
+ * @param id        The identifier of the zone
+ * @return          The zone with given identifier or NULL
+ */
+const struct Zone* scenario_zone_by_id(const struct Scenario* scenario,
+                                       const char* id);
 
 /**
  * Indicates if two scenarios are equal
