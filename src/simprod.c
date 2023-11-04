@@ -18,12 +18,19 @@
     simprod - simulate the energy production and transport through a network\n\
 \n\
 SYNOPSIS\n\
-    simprod [target]\n\
+    simprod [target] [arguments] \n\
 \n\
 DESCRIPTION\n\
-    Without argument, shows this help\n\
-    With target 'plan', produces the plan on stdout\n\
-    With target 'scenario', produces the scenario on stdout\n"
+    Without argument, shows this help.\n\
+\n\
+    If the target is 'plan', the program displays information about a plan on\n\
+    stdout. If no argument is provided, a default empty plant is used.\n\
+\n\
+    If the target is 'scenario', the program displays information about a\n\
+    scenario on stdout. If no argument is provided, a default empty scenario\n\
+    is used. Otherwise, a valid JSON filepath can be provided, containing the\n\
+    scenario to be loaded.\n\
+\n"
 
 // Errors
 // ------
