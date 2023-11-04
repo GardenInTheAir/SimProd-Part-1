@@ -23,3 +23,12 @@ function no_stderr {
     assert_line --partial '"plants": []'
     assert_line "}"
 }
+
+# With wrong argument
+# -------------------
+
+@test "simprod plan with too many arguments fails" {
+    run ./simprod plan a b
+    assert_failure
+    assert_line --partial 'Too many arguments'
+}

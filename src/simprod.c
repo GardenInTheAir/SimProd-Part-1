@@ -91,7 +91,12 @@ void initialize_empty_scenario(struct Scenario* scenario) {
 /**
  * Processes the 'plan' target
  */
-void process_plan_target(void) {
+void process_plan_target(int argc, char* argv[]) {
+  if (argc >= 4) {
+    report_error_too_many_arguments("plan");
+    exit(1);
+  }
+
   struct Scenario scenario;
   initialize_empty_scenario(&scenario);
   struct Plan plan;
@@ -115,7 +120,9 @@ void process_scenario_target(int argc, char* argv[]) {
   if (argc >= 4) {
     report_error_too_many_arguments("scenario");
     exit(1);
-  } else if (argc == 2) {
+  }
+
+  if (argc == 2) {
     struct Scenario scenario;
     initialize_empty_scenario(&scenario);
     json_output = scenario_to_json(&scenario);
@@ -150,7 +157,7 @@ int main(int argc, char* argv[]) {
   }
 
   if (strcmp(argv[1], "plan") == 0)
-    process_plan_target();
+    process_plan_target(argc, argv);
   else if (strcmp(argv[1], "scenario") == 0)
     process_scenario_target(argc, argv);
   return 0;
