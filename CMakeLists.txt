@@ -40,6 +40,8 @@ add_executable(simprod
     src/simprod.c
     src/timeline.c
     src/timeline.h
+    src/utils/string_array.c
+    src/utils/string_array.h
     src/utils/treemap.c
     src/utils/treemap.h
     src/validation.c
@@ -80,6 +82,8 @@ macro(add_test_executable name path)
         src/scenario.h
         src/timeline.c
         src/timeline.h
+        src/utils/string_array.c
+        src/utils/string_array.h
         src/utils/treemap.c
         src/utils/treemap.h
         src/validation.c
