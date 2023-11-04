@@ -3,7 +3,6 @@ setup() {
     PATH="$dir/../src:$PATH"
     load '../external/bats-support/load'
     load '../external/bats-assert/load'
-    tmp_dir="$BATS_TMPDIR"
 }
 
 function no_stderr {
@@ -29,8 +28,8 @@ function no_stderr {
 }
 
 @test "simprod scenario scenario.json prints the content of scenario.json" {
-    ./simprod scenario examples/scenario.json > $tmp_dir/scenario.json
-    diff -s examples/scenario.json $tmp_dir/scenario.json
+    ./simprod scenario examples/scenario.json > $BATS_TMPDIR/scenario.json
+    diff -s examples/scenario.json $BATS_TMPDIR/scenario.json
 }
 
 # With wrong argument
