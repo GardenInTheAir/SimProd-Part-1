@@ -46,13 +46,20 @@ void report_error_non_recognized_target(const char* target) {
 }
 
 /**
+ * Reports an error about having passed too many arguments
+ */
+void report_error_too_many_arguments(const char* target) {
+  fprintf(stderr, "Too many arguments for target '%s'\n", target);
+  fprintf(stderr, USAGE);
+}
+
+/**
  * Reports an error about loading a JSON value from a file
  *
  * @param error  The error found by Jansson
  */
 void report_error_loading_json_from_file(json_error_t error) {
   fprintf(stderr, "Problem while loading JSON file: %s\n", error.text);
-  fprintf(stderr, USAGE);
 }
 
 // Targets
@@ -105,7 +112,10 @@ void process_plan_target(void) {
  */
 void process_scenario_target(int argc, char* argv[]) {
   json_t* json_output;
-  if (argc == 2) {
+  if (argc >= 4) {
+    report_error_too_many_arguments("scenario");
+    exit(1);
+  } else if (argc == 2) {
     struct Scenario scenario;
     initialize_empty_scenario(&scenario);
     json_output = scenario_to_json(&scenario);
@@ -114,7 +124,10 @@ void process_scenario_target(int argc, char* argv[]) {
     const char* input_filename = argv[2];
     json_error_t error;
     json_t* json_input = json_load_file(input_filename, 0, &error);
-    if (!json_input) report_error_loading_json_from_file(error);
+    if (!json_input) {
+      report_error_loading_json_from_file(error);
+      exit(1);
+    }
     struct Scenario scenario;
     scenario_from_json(&scenario, json_input);
     json_output = scenario_to_json(&scenario);
