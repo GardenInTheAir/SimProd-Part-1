@@ -4,6 +4,28 @@
 
 #include "scenario.h"
 
+// JSON verification helpers
+// =========================
+
+/**
+ * Checks that the JSON shape of a JSON plan is as expected
+ *
+ * @param j_plan  The JSON value of a plan
+ */
+void test_plan_json_shape(const json_t* j_plan) {
+  ok(json_is_object(j_plan), "json value is an object");
+  cmp_ok(json_object_size(j_plan), "==", 2, "json object has size 2");
+  const json_t* j_productions = json_object_get(j_plan, "productions");
+  const json_t* j_timeline = json_object_get(j_plan, "timeline");
+  ok(j_productions != NULL, "json value has key \"productions\"");
+  ok(j_timeline != NULL, "json value has key \"timeline\"");
+  ok(json_is_array(j_productions), "value associated with \"productions\" is array");
+  ok(json_is_object(j_timeline), "value associated with \"timeline\" is object");
+}
+
+// Plan
+// ====
+
 /**
  * Tests the plan_initialize function
  */
@@ -11,7 +33,7 @@ void test_plan_initialize(void) {
   diag("Testing plan_initialize");
 
   // Setup
-  diag("Building a plan on an empty scenario");
+  diag("Building an empty plan");
   int durations[] = {10, 30, 60};
   struct Timeline timeline;
   timeline_initialize(&timeline, 3, durations);
@@ -33,7 +55,7 @@ void test_plan_initialize(void) {
 void test_plan_to_json(void) {
   diag("Testing plan_to_json");
 
-  diag("Building a plan on an empty scenario");
+  diag("Building an empty plan");
   int durations[] = {10, 30, 60};
   struct Timeline timeline;
   timeline_initialize(&timeline, 3, durations);
@@ -42,13 +64,14 @@ void test_plan_to_json(void) {
 
   // Checks
   json_t* j = plan_to_json(&plan);
-  ok(json_is_object(j), "json value is an object");
-  cmp_ok(json_object_size(j), "==", 2, "json object has size 2");
+  test_plan_json_shape(j);
   const json_t* j_timeline = json_object_get(j, "timeline");
-  ok(j_timeline != NULL, "json value has key \"timeline\"");
   json_t* timeline_to_j = timeline_to_json(&timeline);
   ok(json_equal(j_timeline, timeline_to_j),
      "json value of timeline equals json timeline value in plan");
+  const json_t* j_productions = json_object_get(j, "productions");
+  cmp_ok(json_array_size(j_productions), "==", 0,
+         "size of array \"productions\" is 0");
 
   // Teardown
   json_decref(j);
