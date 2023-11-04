@@ -81,17 +81,43 @@ void treemap_delete_node(struct TreeNode* node) {
   }
 }
 
-// Implementation
+/**
+ * Indicates if all nodes in a given subtree belong to another treemap
+ *
+ * @param node  The root of the subtree
+ * @param t     The treemap
+ * @return      true if and only if all nodes in the given subtree occurs in
+ *              the given treemap
+ */
+bool treemap_subtree_nodes_are_contained_in(const struct TreeNode* node,
+                                            const struct Treemap* t) {
+  if (node == NULL) {
+    return true;
+  } else {
+    if (!treemap_has_key(t, node->key) ||
+        treemap_get(t, node->key) != node->value)
+      return false;
+    return treemap_subtree_nodes_are_contained_in(node->left, t) &&
+           treemap_subtree_nodes_are_contained_in(node->right, t);
+  }
+}
+
+// Initialization
 // --------------
 
 void treemap_initialize(struct Treemap* t) {
   t->root = NULL;
 }
 
-double treemap_get(const struct Treemap* t, const char* key) {
-  struct TreeNode* node = treemap_get_node(t->root, key);
-  return node == NULL ? 0.0 : node->value;
+// Destruction
+// -----------
+
+void treemap_delete(struct Treemap *t) {
+    treemap_delete_node(t->root);
 }
+
+// Modifiers
+// ---------
 
 void treemap_set(struct Treemap* t, const char* key, double value) {
   struct TreeNode* node = treemap_get_node(t->root, key);
@@ -100,6 +126,14 @@ void treemap_set(struct Treemap* t, const char* key, double value) {
   } else {
     treemap_insert_node(&(t->root), key, value);
   }
+}
+
+// Accessors
+// ---------
+
+double treemap_get(const struct Treemap* t, const char* key) {
+  struct TreeNode* node = treemap_get_node(t->root, key);
+  return node == NULL ? 0.0 : node->value;
 }
 
 bool treemap_has_key(const struct Treemap* t, const char* key) {
@@ -112,6 +146,6 @@ void treemap_print(const struct Treemap *t) {
   printf("}\n");
 }
 
-void treemap_delete(struct Treemap *t) {
-    treemap_delete_node(t->root);
+bool treemap_are_equal(const struct Treemap* t1, const struct Treemap* t2) {
+  return treemap_subtree_nodes_are_contained_in(t1->root, t2);
 }

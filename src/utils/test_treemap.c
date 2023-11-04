@@ -20,6 +20,7 @@ int main() {
   diag("Changing value of \"alpha\" to 4.0");
   treemap_set(&t, "alpha", 4.0);
   cmp_ok(treemap_get(&t, "alpha"), "==", 4.0, "treemap_get(alpha) == 4.0");
+  ok(treemap_are_equal(&t, &t), "a treemap is equal to itself");
   treemap_delete(&t);
   done_testing();
 }

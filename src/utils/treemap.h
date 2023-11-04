@@ -19,8 +19,8 @@ struct Treemap {
   struct TreeNode* root; // Root of tree
 };
 
-// Interface
-// ---------
+// Initialization
+// --------------
 
 /**
  * Initialize an empty tree map
@@ -28,6 +28,31 @@ struct Treemap {
  * @param t  The tree map to initialize
  */
 void treemap_initialize(struct Treemap* t);
+
+// Destruction
+// -----------
+
+/**
+ * Delete a tree map
+ *
+ * @param t  The tree map to delete
+ */
+void treemap_delete(struct Treemap* t);
+
+// Modifiers
+// ---------
+
+/**
+ * Set the value for the given key in a tree map
+ *
+ * @param t      The tree map
+ * @param key    The key
+ * @param value  The value
+ */
+void treemap_set(struct Treemap* t, const char* key, double value);
+
+// Accessors
+// ---------
 
 /**
  * Return the value associated with the given key in a tree map
@@ -38,15 +63,6 @@ void treemap_initialize(struct Treemap* t);
  * @param key  The key to search
  */
 double treemap_get(const struct Treemap* t, const char* key);
-
-/**
- * Set the value for the given key in a tree map
- *
- * @param t      The tree map
- * @param key    The key
- * @param value  The value
- */
-void treemap_set(struct Treemap* t, const char* key, double value);
 
 /**
  * Indicate if a key exists in a tree map
@@ -65,10 +81,13 @@ bool treemap_has_key(const struct Treemap* t, const char* key);
 void treemap_print(const struct Treemap* t);
 
 /**
- * Delete a tree map
+ * Indicates if two treemaps contains the same key and values
  *
- * @param t  The tree map to delete
+ * @param t1  The first treemap
+ * @param t2  The second treemap
+ * @return    true if and only if both treemaps contains the same key-value
+ *            pairs
  */
-void treemap_delete(struct Treemap* t);
+bool treemap_are_equal(const struct Treemap* t1, const struct Treemap* t2);
 
 #endif
