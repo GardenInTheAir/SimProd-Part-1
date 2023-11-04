@@ -4,6 +4,7 @@
 #include <jansson.h>
 
 #include "constants.h"
+#include "scenario.h"
 
 // Type
 // ----

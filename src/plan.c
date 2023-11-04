@@ -18,5 +18,5 @@ void plan_free(struct Plan* plan) {
 // ------------------
 
 json_t* plan_to_json(const struct Plan* plan) {
-  return json_pack("{s:[]}", "plants");
+  return json_pack("{s:o}", "scenario", scenario_to_json(plan->scenario));
 }

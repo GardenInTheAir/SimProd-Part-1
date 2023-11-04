@@ -49,13 +49,15 @@ void test_plan_to_json(void) {
   json_t* j = plan_to_json(&plan);
   ok(json_is_object(j), "json value is an object");
   cmp_ok(json_object_size(j), "==", 1, "json object has size 1");
-  const json_t* j_plants = json_object_get(j, "plants");
-  ok(j_plants != NULL, "json value has key \"plants\"");
-  ok(json_is_array(j_plants), "value associated with \"plants\" is array");
-  cmp_ok(json_array_size(j_plants), "==", 0, "size of array \"plants\" is 0");
+  const json_t* j_scenario = json_object_get(j, "scenario");
+  ok(j_scenario != NULL, "json value has key \"scenario\"");
+  json_t* scenario_to_j = scenario_to_json(&scenario);
+  ok(json_equal(j_scenario, scenario_to_j),
+     "json value of scenario equals json scenaro value in plan");
 
   // Teardown
   json_decref(j);
+  json_decref(scenario_to_j);
   plan_free(&plan);
   scenario_free(&scenario);
   timeline_free(&timeline);

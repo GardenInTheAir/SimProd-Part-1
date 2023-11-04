@@ -24,11 +24,11 @@ DESCRIPTION\n\
     Without argument, shows this help.\n\
 \n\
     If the target is 'plan', the program displays information about a plan on\n\
-    stdout. If no argument is provided, a default empty plant is used.\n\
+    stdout. If no argument is provided, a plan on an empty scenario is used.\n\
 \n\
     If the target is 'scenario', the program displays information about a\n\
-    scenario on stdout. If no argument is provided, a default empty scenario\n\
-    is used. Otherwise, a valid JSON filepath can be provided, containing the\n\
+    scenario on stdout. If no argument is provided, an empty scenario is\n\
+    used. Otherwise, a valid JSON filepath can be provided, containing the\n\
     scenario to be loaded.\n\
 \n"
 
