@@ -21,7 +21,7 @@ struct TreeNode* treemap_get_node(struct TreeNode* node,
   if (node == NULL) {
     return NULL;
   } else {
-    int cmp = strcmp(key, node->key);
+    int cmp = strcmp(key, node->kv.key);
     if (cmp == 0)
       return (struct TreeNode*)node;
     else if (cmp < 0)
@@ -43,11 +43,11 @@ void treemap_insert_node(struct TreeNode** node,
                          double value) {
   if (*node == NULL) {
     *node = malloc(sizeof(struct TreeNode));
-    (*node)->key = strdup(key);
-    (*node)->value = value;
+    (*node)->kv.key = strdup(key);
+    (*node)->kv.value = value;
     (*node)->left = NULL;
     (*node)->right = NULL;
-  } else if (strcmp(key, (*node)->key) < 0) {
+  } else if (strcmp(key, (*node)->kv.key) < 0) {
     treemap_insert_node(&(*node)->left, key, value);
   } else {
     treemap_insert_node(&(*node)->right, key, value);
@@ -62,7 +62,7 @@ void treemap_insert_node(struct TreeNode** node,
 void treemap_print_node(const struct TreeNode* node) {
   if (node != NULL) {
     treemap_print_node(node->left);
-    printf("  %s: %f\n", node->key, node->value);
+    printf("  %s: %f\n", node->kv.key, node->kv.value);
     treemap_print_node(node->right);
   }
 }
@@ -76,7 +76,7 @@ void treemap_delete_node(struct TreeNode* node) {
   if (node != NULL) {
     treemap_delete_node(node->left);
     treemap_delete_node(node->right);
-    free(node->key);
+    free(node->kv.key);
     free(node);
   }
 }
@@ -94,8 +94,8 @@ bool treemap_subtree_nodes_are_contained_in(const struct TreeNode* node,
   if (node == NULL) {
     return true;
   } else {
-    if (!treemap_has_key(t, node->key) ||
-        treemap_get(t, node->key) != node->value)
+    if (!treemap_has_key(t, node->kv.key) ||
+        treemap_get(t, node->kv.key) != node->kv.value)
       return false;
     return treemap_subtree_nodes_are_contained_in(node->left, t) &&
            treemap_subtree_nodes_are_contained_in(node->right, t);
@@ -122,7 +122,7 @@ void treemap_delete(struct Treemap *t) {
 void treemap_set(struct Treemap* t, const char* key, double value) {
   struct TreeNode* node = treemap_get_node(t->root, key);
   if (node != NULL) {
-    node->value = value;
+    node->kv.value = value;
   } else {
     treemap_insert_node(&(t->root), key, value);
   }
@@ -133,11 +133,26 @@ void treemap_set(struct Treemap* t, const char* key, double value) {
 
 double treemap_get(const struct Treemap* t, const char* key) {
   struct TreeNode* node = treemap_get_node(t->root, key);
-  return node == NULL ? 0.0 : node->value;
+  return node == NULL ? 0.0 : node->kv.value;
 }
 
 bool treemap_has_key(const struct Treemap* t, const char* key) {
   return treemap_get_node(t->root, key) != NULL;
+}
+
+void treemap_add_key_value_pairs(const struct TreeNode* node,
+                                     struct KVArray* kva) {
+  if (node != NULL) {
+    treemap_add_key_value_pairs(node->left, kva);
+    kvarray_append(kva, &node->kv);
+    treemap_add_key_value_pairs(node->right, kva);
+  }
+}
+
+void treemap_compute_key_value_pairs(const struct Treemap* t,
+                                     struct KVArray* kva) {
+  kvarray_initialize(kva);
+  treemap_add_key_value_pairs(t->root, kva);
 }
 
 void treemap_print(const struct Treemap *t) {
@@ -148,4 +163,27 @@ void treemap_print(const struct Treemap *t) {
 
 bool treemap_are_equal(const struct Treemap* t1, const struct Treemap* t2) {
   return treemap_subtree_nodes_are_contained_in(t1->root, t2);
+}
+
+// Key-value array
+// ===============
+
+void kvarray_initialize(struct KVArray* kva) {
+  kva->num_pairs = 0;
+  kva->capacity = 1;
+  kva->pairs = malloc(sizeof(struct KeyValue));
+}
+
+void kvarray_append(struct KVArray* kva, const struct KeyValue* kv) {
+  if (kva->num_pairs == kva->capacity) {
+    kva->capacity *= 2;
+    kva->pairs = reallocarray(kva->pairs, kva->capacity, sizeof(struct KeyValue));
+  }
+  kva->pairs[kva->num_pairs].key = strdup(kv->key);
+  kva->pairs[kva->num_pairs].value = kv->value;
+  ++kva->num_pairs;
+}
+
+void kvarray_free(struct KVArray* kva) {
+  free(kva->pairs);
 }
