@@ -9,6 +9,12 @@
 #include "unit.h"
 #include "utils/treemap.h"
 
+// JSON keys
+// ---------
+
+#define JSON_PLAN_PRODUCTIONS "productions"
+#define JSON_PLAN_TIMELINE "timeline"
+
 // Type
 // ----
 
@@ -30,6 +36,14 @@ struct Plan {
  */
 void plan_initialize(struct Plan* plan,
                      const struct Timeline* timeline);
+
+/**
+ * Initializes a plan from a JSON value
+ *
+ * @param plan  The plan to initialize
+ * @param j     The JSON value
+ */
+void plan_from_json(struct Plan* plan, json_t* j);
 
 // Destruction
 // -----------
@@ -72,6 +86,14 @@ mw plan_get_production(struct Plan* plan,
                        int t,
                        const char* id,
                        mw production);
+
+/**
+ * Indicates if two plans are equal
+ *
+ * @param plan1  The first plan
+ * @param plan2  The second plan
+ */
+bool plan_are_equal(const struct Plan* plan1, const struct Plan* plan2);
 
 // JSON serialization
 // ------------------

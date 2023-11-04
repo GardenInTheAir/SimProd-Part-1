@@ -1,5 +1,7 @@
 #include "plan.h"
 
+#include "validation.h"
+
 // Initialization
 // --------------
 
@@ -10,6 +12,16 @@ void plan_initialize(struct Plan* plan,
     malloc(timeline->num_future_timesteps * sizeof(struct Treemap));
   for (int t = 0; t < timeline->num_future_timesteps; ++t)
     treemap_initialize(plan->productions + t);
+}
+
+void plan_from_json(struct Plan* plan, json_t* j) {
+  ensure_json_is_object(j);
+  ensure_json_object_contains_key(j, JSON_PLAN_TIMELINE);
+  json_t* j_timeline = json_object_get(j, JSON_PLAN_TIMELINE);
+  struct Timeline timeline;
+  timeline_from_json(&timeline, j_timeline);
+  plan_initialize(plan, &timeline);
+  timeline_free(&timeline);
 }
 
 // Destruction
@@ -42,12 +54,21 @@ mw plan_get_production(struct Plan* plan,
   return treemap_get(plan->productions + t, id);
 }
 
+bool plan_are_equal(const struct Plan* plan1, const struct Plan* plan2) {
+  if (!timeline_are_equal(&plan1->timeline, &plan2->timeline))
+    return false;
+  for (int t = 0; t < plan1->timeline.num_future_timesteps; ++t)
+    if (!treemap_are_equal(plan1->productions + t, plan2->productions + t))
+      return false;
+  return true;
+}
+
 // JSON serialization
 // ------------------
 
 json_t* plan_to_json(const struct Plan* plan) {
-  return json_pack("{s:o,s:[]}",
+  return json_pack("{s:[],s:o}",
+                   "productions",
                    "timeline",
-                   timeline_to_json(&plan->timeline),
-                   "productions");
+                   timeline_to_json(&plan->timeline));
 }

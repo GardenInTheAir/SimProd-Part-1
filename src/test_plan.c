@@ -80,6 +80,33 @@ void test_plan_to_json(void) {
   timeline_free(&timeline);
 }
 
+/**
+ * Tests the plan_from_json function
+ */
+void test_plan_from_json(void) {
+  diag("Testing plan_from_json");
+
+  // Setup
+  diag("Building an empty plan");
+  int durations[] = {10, 30, 60};
+  struct Timeline timeline;
+  timeline_initialize(&timeline, 3, durations);
+  struct Plan plan, json_plan;
+  plan_initialize(&plan, &timeline);
+  json_t* j = plan_to_json(&plan);
+  plan_from_json(&json_plan, j);
+
+  // Checks
+  ok(plan_are_equal(&plan, &json_plan),
+     "manually built plan and JSON plan are equal");
+
+  // Teardown
+  json_decref(j);
+  plan_free(&plan);
+  plan_free(&json_plan);
+  timeline_free(&timeline);
+}
+
 int main(void) {
   test_plan_initialize();
   test_plan_to_json();

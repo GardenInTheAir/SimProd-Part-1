@@ -97,16 +97,30 @@ void process_plan_target(int argc, char* argv[]) {
     exit(1);
   }
 
-  struct Timeline timeline;
-  timeline_initialize(&timeline, 0, NULL);
+  json_t* json_output;
   struct Plan plan;
-  plan_initialize(&plan, &timeline);
-  json_t* j = plan_to_json(&plan);
-  json_dumpf(j, stdout, JSON_INDENT(2));
+  if (argc == 2) {
+    struct Timeline timeline;
+    timeline_initialize(&timeline, 0, NULL);
+    plan_initialize(&plan, &timeline);
+    timeline_free(&timeline);
+    json_output = plan_to_json(&plan);
+  } else {
+    const char* input_filename = argv[2];
+    json_error_t error;
+    json_t* json_input = json_load_file(input_filename, 0, &error);
+    if (!json_input) {
+      report_error_loading_json_from_file(error);
+      exit(1);
+    }
+    plan_from_json(&plan, json_input);
+    json_decref(json_input);
+    json_output = plan_to_json(&plan);
+  }
+  json_dumpf(json_output, stdout, JSON_INDENT(2));
   printf("\n");
-  json_decref(j);
+  json_decref(json_output);
   plan_free(&plan);
-  timeline_free(&timeline);
 }
 
 /**
@@ -116,17 +130,16 @@ void process_plan_target(int argc, char* argv[]) {
  * @param argv  The application arguments
  */
 void process_scenario_target(int argc, char* argv[]) {
-  json_t* json_output;
   if (argc >= 4) {
     report_error_too_many_arguments("scenario");
     exit(1);
   }
 
+  struct Scenario scenario;
+  json_t* json_output;
   if (argc == 2) {
-    struct Scenario scenario;
     initialize_empty_scenario(&scenario);
     json_output = scenario_to_json(&scenario);
-    scenario_free(&scenario);
   } else {
     const char* input_filename = argv[2];
     json_error_t error;
@@ -135,13 +148,14 @@ void process_scenario_target(int argc, char* argv[]) {
       report_error_loading_json_from_file(error);
       exit(1);
     }
-    struct Scenario scenario;
     scenario_from_json(&scenario, json_input);
+    json_decref(json_input);
     json_output = scenario_to_json(&scenario);
   }
   json_dumpf(json_output, stdout, JSON_INDENT(2));
   printf("\n");
   json_decref(json_output);
+  scenario_free(&scenario);
 }
 
 // Main
