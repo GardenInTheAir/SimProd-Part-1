@@ -3,8 +3,10 @@
 
 #include <stdbool.h>
 
+#include "string_array.h"
+
 // Types
-// =====
+// -----
 
 // A key-value pair
 struct KeyValue {
@@ -23,16 +25,6 @@ struct TreeNode {
 struct Treemap {
   struct TreeNode* root; // Root of tree
 };
-
-// A key-value resizable array
-struct KVArray {
-  unsigned int num_pairs; // The number of key-value pairs
-  struct KeyValue* pairs; // The key-value pairs
-  unsigned int capacity;  // The current capacity of the array
-};
-
-// Treemap
-// =======
 
 // Initialization
 // --------------
@@ -89,16 +81,15 @@ double treemap_get(const struct Treemap* t, const char* key);
 bool treemap_has_key(const struct Treemap* t, const char* key);
 
 /**
- * Computes the array of key-value pairs contained in the tree map
+ * Computes the keys appearing in a tree map
  *
- * Note: The result is placed in the array kva, which must be freed with
- * kvarray_free when it is not needed anymore.
+ * Note: The result is placed in an array `sa`, which must be freed with
+ * stringarray_free when it is not needed anymore.
  *
- * @param t    The treemap
- * @param kva  The key-value pairs array in which the result is stored
+ * @param t   The treemap
+ * @param sa  The string array in which the keys are stored
  */
-void treemap_compute_key_value_pairs(const struct Treemap* t,
-                                     struct KVArray* kva);
+void treemap_compute_keys(const struct Treemap* t, struct StringArray* sa);
 
 /**
  * Print a tree map to stdout
@@ -116,28 +107,5 @@ void treemap_print(const struct Treemap* t);
  *            pairs
  */
 bool treemap_are_equal(const struct Treemap* t1, const struct Treemap* t2);
-
-// Key-value array
-// ===============
-
-/**
- * Initializes a key-value array
- *
- * @param kva  The key-value array to initialize
- */
-void kvarray_initialize(struct KVArray* kva);
-
-/**
- * Appends a key-value pair to the end of a key-value array
- *
- * @param kva  The key-value array to initialize
- * @param kv   The key-value pair
- */
-void kvarray_append(struct KVArray* kva, const struct KeyValue* kv);
-
-/**
- * Frees a key-value array
- */
-void kvarray_free(struct KVArray* kva);
 
 #endif

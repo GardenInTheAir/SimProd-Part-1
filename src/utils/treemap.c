@@ -140,19 +140,18 @@ bool treemap_has_key(const struct Treemap* t, const char* key) {
   return treemap_get_node(t->root, key) != NULL;
 }
 
-void treemap_add_key_value_pairs(const struct TreeNode* node,
-                                     struct KVArray* kva) {
+void treemap_add_keys(const struct TreeNode* node,
+                      struct StringArray* sa) {
   if (node != NULL) {
-    treemap_add_key_value_pairs(node->left, kva);
-    kvarray_append(kva, &node->kv);
-    treemap_add_key_value_pairs(node->right, kva);
+    treemap_add_keys(node->left, sa);
+    string_array_append(sa, node->kv.key);
+    treemap_add_keys(node->right, sa);
   }
 }
 
-void treemap_compute_key_value_pairs(const struct Treemap* t,
-                                     struct KVArray* kva) {
-  kvarray_initialize(kva);
-  treemap_add_key_value_pairs(t->root, kva);
+void treemap_compute_keys(const struct Treemap* t, struct StringArray* sa) {
+  string_array_initialize(sa);
+  treemap_add_keys(t->root, sa);
 }
 
 void treemap_print(const struct Treemap *t) {
@@ -163,27 +162,4 @@ void treemap_print(const struct Treemap *t) {
 
 bool treemap_are_equal(const struct Treemap* t1, const struct Treemap* t2) {
   return treemap_subtree_nodes_are_contained_in(t1->root, t2);
-}
-
-// Key-value array
-// ===============
-
-void kvarray_initialize(struct KVArray* kva) {
-  kva->num_pairs = 0;
-  kva->capacity = 1;
-  kva->pairs = malloc(sizeof(struct KeyValue));
-}
-
-void kvarray_append(struct KVArray* kva, const struct KeyValue* kv) {
-  if (kva->num_pairs == kva->capacity) {
-    kva->capacity *= 2;
-    kva->pairs = reallocarray(kva->pairs, kva->capacity, sizeof(struct KeyValue));
-  }
-  kva->pairs[kva->num_pairs].key = strdup(kv->key);
-  kva->pairs[kva->num_pairs].value = kv->value;
-  ++kva->num_pairs;
-}
-
-void kvarray_free(struct KVArray* kva) {
-  free(kva->pairs);
 }
