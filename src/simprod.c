@@ -97,16 +97,16 @@ void process_plan_target(int argc, char* argv[]) {
     exit(1);
   }
 
-  struct Scenario scenario;
-  initialize_empty_scenario(&scenario);
+  struct Timeline timeline;
+  timeline_initialize(&timeline, 0, NULL);
   struct Plan plan;
-  plan_initialize(&plan, &scenario);
+  plan_initialize(&plan, &timeline);
   json_t* j = plan_to_json(&plan);
   json_dumpf(j, stdout, JSON_INDENT(2));
   printf("\n");
   json_decref(j);
   plan_free(&plan);
-  scenario_free(&scenario);
+  timeline_free(&timeline);
 }
 
 /**
