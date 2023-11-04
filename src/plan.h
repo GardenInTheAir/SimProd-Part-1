@@ -5,26 +5,31 @@
 
 #include "constants.h"
 #include "scenario.h"
+#include "timeline.h"
+#include "unit.h"
+#include "utils/treemap.h"
 
 // Type
 // ----
 
 struct Plan {
-  // The reference scenario
-  const struct Scenario* scenario;
+  // The reference timeline of the plan
+  struct Timeline timeline;
+  // The treemaps associating plants with their production, for each time step
+  struct Treemap* productions;
 };
 
 // Initialization
 // --------------
 
 /**
- * Initializes a plan
+ * Initializes a plan on a reference timeline
  *
  * @param plan      The plan to initialize
- * @param scenario  The reference scenario
+ * @param timeline  The reference timeline
  */
 void plan_initialize(struct Plan* plan,
-                     const struct Scenario* scenario);
+                     const struct Timeline* timeline);
 
 // Destruction
 // -----------
@@ -35,6 +40,38 @@ void plan_initialize(struct Plan* plan,
  * @param plan  The plan to delete
  */
 void plan_free(struct Plan* plan);
+
+// Modifiers
+// ---------
+
+/**
+ * Sets the production of a plant at a given timestep
+ *
+ * @param plan        The plan to modify
+ * @param t           The index of the time step
+ * @param id          The identifier of the plant whose production is updated
+ * @param production  The production to use
+ */
+void plan_set_production(struct Plan* plan,
+                         int t,
+                         const char* id,
+                         mw production);
+
+// Accessors
+// ---------
+
+/**
+ * Returns the production of a plant at a given timestep
+ *
+ * @param plan   The accessed plan
+ * @param t      The index of the time step
+ * @param id     The identifier of the plant whose production is updated
+ * @return       The production of the plant at a given time step
+ */
+mw plan_get_production(struct Plan* plan,
+                       int t,
+                       const char* id,
+                       mw production);
 
 // JSON serialization
 // ------------------
