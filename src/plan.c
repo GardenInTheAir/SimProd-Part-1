@@ -67,8 +67,25 @@ bool plan_are_equal(const struct Plan* plan1, const struct Plan* plan2) {
 // ------------------
 
 json_t* plan_to_json(const struct Plan* plan) {
-  return json_pack("{s:[],s:o}",
+  json_t* j_productions = json_object();
+  if (plan->timeline.num_future_timesteps > 0) {
+    struct StringArray sa;
+    treemap_compute_keys(plan->productions, &sa);
+    for (int p = 0; p < sa.size; ++p) {
+      json_t* j_plant_productions = json_array();
+      for (int t = 0; t < plan->timeline.num_future_timesteps; ++t) {
+        double production = 0.0;
+        if (treemap_has_key(plan->productions + t, sa.strings[p]))
+          production = treemap_get(plan->productions + t, sa.strings[p]);
+        json_array_append(j_plant_productions + t, json_real(production));
+      }
+      json_decref(j_plant_productions);
+    }
+    string_array_delete(&sa);
+  }
+  return json_pack("{s:o,s:o}",
                    "productions",
+                   j_productions,
                    "timeline",
                    timeline_to_json(&plan->timeline));
 }

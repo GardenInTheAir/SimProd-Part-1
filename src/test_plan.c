@@ -19,7 +19,7 @@ void test_plan_json_shape(const json_t* j_plan) {
   const json_t* j_timeline = json_object_get(j_plan, "timeline");
   ok(j_productions != NULL, "json value has key \"productions\"");
   ok(j_timeline != NULL, "json value has key \"timeline\"");
-  ok(json_is_array(j_productions), "value associated with \"productions\" is array");
+  ok(json_is_object(j_productions), "value associated with \"productions\" is object");
   ok(json_is_object(j_timeline), "value associated with \"timeline\" is object");
 }
 

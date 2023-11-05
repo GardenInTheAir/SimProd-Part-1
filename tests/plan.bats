@@ -20,7 +20,7 @@ function no_stderr {
 @test "simprod plan prints an empty JSON plan" {
     run ./simprod plan
     assert_line "{"
-    assert_line --partial '"productions": []'
+    assert_line --partial '"productions": {}'
     assert_line "}"
 }
 
