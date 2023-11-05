@@ -107,6 +107,7 @@ bool treemap_subtree_nodes_are_contained_in(const struct TreeNode* node,
 
 void treemap_initialize(struct Treemap* t) {
   t->root = NULL;
+  t->num_entries = 0;
 }
 
 // Destruction
@@ -125,6 +126,7 @@ void treemap_set(struct Treemap* t, const char* key, double value) {
     node->kv.value = value;
   } else {
     treemap_insert_node(&(t->root), key, value);
+    ++t->num_entries;
   }
 }
 
@@ -161,5 +163,6 @@ void treemap_print(const struct Treemap *t) {
 }
 
 bool treemap_are_equal(const struct Treemap* t1, const struct Treemap* t2) {
-  return treemap_subtree_nodes_are_contained_in(t1->root, t2);
+  return t1->num_entries == t2->num_entries &&
+         treemap_subtree_nodes_are_contained_in(t1->root, t2);
 }

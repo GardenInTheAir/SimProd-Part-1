@@ -23,7 +23,8 @@ struct TreeNode {
 
 // A treemap associating strings with doubles
 struct Treemap {
-  struct TreeNode* root; // Root of tree
+  struct TreeNode* root;    // Root of tree
+  unsigned int num_entries; // The number of entries
 };
 
 // Initialization
