@@ -22,6 +22,16 @@ void plan_from_json(struct Plan* plan, json_t* j) {
   timeline_from_json(&timeline, j_timeline);
   plan_initialize(plan, &timeline);
   timeline_free(&timeline);
+  json_t* j_productions = json_object_get(j, JSON_PLAN_PRODUCTIONS);
+  ensure_json_is_object(j_productions);
+  const char* plant_id;
+  json_t* j_plant_productions;
+  json_object_foreach(j_productions, plant_id, j_plant_productions) {
+    ensure_json_is_array(j_plant_productions);
+    for (int t = 0; t < json_array_size(j_plant_productions); ++t)
+      plan_set_production(plan, t, plant_id,
+                          json_real_value(json_array_get(j_plant_productions, t)));
+  }
 }
 
 // Destruction

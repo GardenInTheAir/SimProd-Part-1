@@ -257,11 +257,35 @@ void test_plan_with_productions_to_json(void) {
 }
 
 /**
+ * Tests the plan_from_json function on an example of plan with productions
+ */
+void test_plan_with_productions_from_json(void) {
+  diag("Testing plan_from_json");
+  struct PlanWithProductionsExample example;
+  plan_with_productions_example_initialize(&example);
+  const struct Plan* plan = &example.plan;
+  const struct Timeline* timeline = &example.timeline;
+  struct Plan json_plan;
+  json_t* j = plan_to_json(plan);
+  plan_from_json(&json_plan, j);
+
+  // Checks
+  ok(plan_are_equal(plan, &json_plan),
+     "manually built plan and JSON plan are equal");
+
+  // Teardown
+  json_decref(j);
+  plan_free(&json_plan);
+  plan_with_productions_example_free(&example);
+}
+
+/**
  * Tests an example of plan with productions
  */
 void test_plan_with_productions(void) {
   test_plan_with_productions_initialize();
   test_plan_with_productions_to_json();
+  test_plan_with_productions_from_json();
 }
 
 // Main
