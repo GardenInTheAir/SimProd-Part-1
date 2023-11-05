@@ -27,21 +27,25 @@ add_subdirectory(external/jansson)
 # ---------------
 
 add_executable(simprod
-    src/component/link.h
     src/component/link.c
-    src/component/plant.h
+    src/component/link.h
     src/component/plant.c
-    src/component/zone.h
+    src/component/plant.h
     src/component/zone.c
-    src/validation.c
-    src/validation.h
+    src/component/zone.h
     src/plan.c
     src/plan.h
     src/scenario.c
     src/scenario.h
     src/simprod.c
+    src/timeline.c
     src/timeline.h
-    src/timeline.c)
+    src/utils/string_array.c
+    src/utils/string_array.h
+    src/utils/treemap.c
+    src/utils/treemap.h
+    src/validation.c
+    src/validation.h)
 target_include_directories(simprod
     PRIVATE src
             ${CMAKE_CURRENT_BINARY_DIR}/external/jansson/include)
@@ -72,14 +76,18 @@ macro(add_test_executable name path)
         src/component/plant.h
         src/component/zone.c
         src/component/zone.h
-        src/validation.c
-        src/validation.h
         src/plan.c
         src/plan.h
         src/scenario.c
         src/scenario.h
         src/timeline.c
-        src/timeline.h)
+        src/timeline.h
+        src/utils/string_array.c
+        src/utils/string_array.h
+        src/utils/treemap.c
+        src/utils/treemap.h
+        src/validation.c
+        src/validation.h)
     target_include_directories(test_${name}
         PRIVATE src
                 ${CMAKE_CURRENT_BINARY_DIR}/external/jansson/include
@@ -97,6 +105,7 @@ add_test_executable(plan src/test_plan.c)
 add_test_executable(plant src/component/test_plant.c)
 add_test_executable(scenario src/test_scenario.c)
 add_test_executable(timeline src/test_timeline.c)
+add_test_executable(treemap src/utils/test_treemap.c)
 add_test_executable(zone src/component/test_zone.c)
 
 add_custom_target(test-unit
@@ -105,6 +114,7 @@ add_custom_target(test-unit
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_test_plant
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_test_scenario
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_test_timeline
+    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_test_treemap
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_test_zone)
 
 # Bats

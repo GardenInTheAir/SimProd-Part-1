@@ -18,12 +18,19 @@
     simprod - simulate the energy production and transport through a network\n\
 \n\
 SYNOPSIS\n\
-    simprod [target]\n\
+    simprod [target] [arguments] \n\
 \n\
 DESCRIPTION\n\
-    Without argument, shows this help\n\
-    With target 'plan', produces the plan on stdout\n\
-    With target 'scenario', produces the scenario on stdout\n"
+    Without argument, shows this help.\n\
+\n\
+    If the target is 'plan', the program displays information about a plan on\n\
+    stdout. If no argument is provided, a plan on an empty scenario is used.\n\
+\n\
+    If the target is 'scenario', the program displays information about a\n\
+    scenario on stdout. If no argument is provided, an empty scenario is\n\
+    used. Otherwise, a valid JSON filepath can be provided, containing the\n\
+    scenario to be loaded.\n\
+\n"
 
 // Errors
 // ------
@@ -39,13 +46,20 @@ void report_error_non_recognized_target(const char* target) {
 }
 
 /**
+ * Reports an error about having passed too many arguments
+ */
+void report_error_too_many_arguments(const char* target) {
+  fprintf(stderr, "Too many arguments for target '%s'\n", target);
+  fprintf(stderr, USAGE);
+}
+
+/**
  * Reports an error about loading a JSON value from a file
  *
  * @param error  The error found by Jansson
  */
 void report_error_loading_json_from_file(json_error_t error) {
   fprintf(stderr, "Problem while loading JSON file: %s\n", error.text);
-  fprintf(stderr, USAGE);
 }
 
 // Targets
@@ -77,17 +91,36 @@ void initialize_empty_scenario(struct Scenario* scenario) {
 /**
  * Processes the 'plan' target
  */
-void process_plan_target(void) {
-  struct Scenario scenario;
-  initialize_empty_scenario(&scenario);
+void process_plan_target(int argc, char* argv[]) {
+  if (argc >= 4) {
+    report_error_too_many_arguments("plan");
+    exit(1);
+  }
+
+  json_t* json_output;
   struct Plan plan;
-  plan_initialize(&plan, &scenario);
-  json_t* j = plan_to_json(&plan);
-  json_dumpf(j, stdout, JSON_INDENT(2));
+  if (argc == 2) {
+    struct Timeline timeline;
+    timeline_initialize(&timeline, 0, NULL);
+    plan_initialize(&plan, &timeline);
+    timeline_free(&timeline);
+    json_output = plan_to_json(&plan);
+  } else {
+    const char* input_filename = argv[2];
+    json_error_t error;
+    json_t* json_input = json_load_file(input_filename, 0, &error);
+    if (!json_input) {
+      report_error_loading_json_from_file(error);
+      exit(1);
+    }
+    plan_from_json(&plan, json_input);
+    json_decref(json_input);
+    json_output = plan_to_json(&plan);
+  }
+  json_dumpf(json_output, stdout, JSON_INDENT(2));
   printf("\n");
-  json_decref(j);
+  json_decref(json_output);
   plan_free(&plan);
-  scenario_free(&scenario);
 }
 
 /**
@@ -97,24 +130,32 @@ void process_plan_target(void) {
  * @param argv  The application arguments
  */
 void process_scenario_target(int argc, char* argv[]) {
+  if (argc >= 4) {
+    report_error_too_many_arguments("scenario");
+    exit(1);
+  }
+
+  struct Scenario scenario;
   json_t* json_output;
   if (argc == 2) {
-    struct Scenario scenario;
     initialize_empty_scenario(&scenario);
     json_output = scenario_to_json(&scenario);
-    scenario_free(&scenario);
   } else {
     const char* input_filename = argv[2];
     json_error_t error;
     json_t* json_input = json_load_file(input_filename, 0, &error);
-    if (!json_input) report_error_loading_json_from_file(error);
-    struct Scenario scenario;
+    if (!json_input) {
+      report_error_loading_json_from_file(error);
+      exit(1);
+    }
     scenario_from_json(&scenario, json_input);
+    json_decref(json_input);
     json_output = scenario_to_json(&scenario);
   }
   json_dumpf(json_output, stdout, JSON_INDENT(2));
   printf("\n");
   json_decref(json_output);
+  scenario_free(&scenario);
 }
 
 // Main
@@ -130,7 +171,7 @@ int main(int argc, char* argv[]) {
   }
 
   if (strcmp(argv[1], "plan") == 0)
-    process_plan_target();
+    process_plan_target(argc, argv);
   else if (strcmp(argv[1], "scenario") == 0)
     process_scenario_target(argc, argv);
   return 0;

@@ -12,14 +12,28 @@ function no_stderr {
 # Basic usage
 # -----------
 
-@test "simprod with argument 'plan' succeeds" {
+@test "simprod plan succeeds" {
     run ./simprod plan
     assert_success
 }
 
-@test "simprod with argument 'plan' prints an empty JSON plan" {
+@test "simprod plan prints an empty JSON plan" {
     run ./simprod plan
     assert_line "{"
-    assert_line --partial '"plants": []'
+    assert_line --partial '"productions": {}'
     assert_line "}"
+}
+
+@test "simprod plan examples/plan.json prints the content of plan.json" {
+    ./simprod plan examples/plan.json > $BATS_TMPDIR/plan.json
+    diff -s examples/plan.json $BATS_TMPDIR/plan.json
+}
+
+# With wrong argument
+# -------------------
+
+@test "simprod plan with too many arguments fails" {
+    run ./simprod plan a b
+    assert_failure
+    assert_line --partial 'Too many arguments'
 }

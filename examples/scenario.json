@@ -75,15 +75,15 @@
       "expected-demands": [
         1.5,
         1.0,
-        1.25
+        0.0
       ],
       "id": "Z_MANIC"
     },
     {
       "expected-demands": [
-        15.0,
-        16.0,
-        17.0
+        11.0,
+        11.5,
+        12.0
       ],
       "id": "Z_SUD"
     }
