@@ -52,6 +52,11 @@ modules à l'aide de la bibliothèque `libtap`. Vos modifications devront être
 enregistrés sur une branche nommée `test-utils`, basée sur le *commit* le plus
 récent de la branche `master`.
 
+*Note*: Vous devrez créer un nouveau fichier `test_string_array.c` dans lequel
+vous placerez des tests pour le module `string_array`. Pour que la construction
+le prenne en compte, il est nécessaire de mettre à jour le fichier
+`CMakeLists.txt`.
+
 ### Tâche 2: (`memory-leak`)
 
 En l'état actuel, le programme entraîne des fuites de mémoire lorsqu'il est
@@ -64,7 +69,8 @@ Vos modifications devront être sauvegardées sur une branche nommée
 `test-utils`. En particulier, vous devez vous assurer qu'il n'y a pas de fuites
 mémoire introduites par les modules `string_array` et `treemap`.
 
-*Suggestion*: commencez par invoquer Valgrind sur les exécutables de test.
+*Suggestion*: Commencez par invoquer Valgrind sur les exécutables de test.
+Ensuite, invoquez Valgrind sur des exécutions de l'exécutable principal.
 
 ### Tâche 3: (`improve-json-errors`)
 
