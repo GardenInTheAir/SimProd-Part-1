@@ -84,8 +84,7 @@ void plan_set_production(struct Plan* plan,
  */
 mw plan_get_production(struct Plan* plan,
                        int t,
-                       const char* id,
-                       mw production);
+                       const char* id);
 
 /**
  * Indicates if two plans are equal

@@ -49,8 +49,7 @@ void plan_set_production(struct Plan* plan,
 
 mw plan_get_production(struct Plan* plan,
                        int t,
-                       const char* id,
-                       mw production) {
+                       const char* id) {
   return treemap_get(plan->productions + t, id);
 }
 
@@ -77,8 +76,9 @@ json_t* plan_to_json(const struct Plan* plan) {
         double production = 0.0;
         if (treemap_has_key(plan->productions + t, sa.strings[p]))
           production = treemap_get(plan->productions + t, sa.strings[p]);
-        json_array_append(j_plant_productions + t, json_real(production));
+        json_array_append(j_plant_productions, json_real(production));
       }
+      json_object_set(j_productions, sa.strings[p], j_plant_productions);
       json_decref(j_plant_productions);
     }
     string_array_delete(&sa);
