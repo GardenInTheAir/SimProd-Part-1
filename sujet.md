@@ -40,13 +40,51 @@ temps pour comprendre le programme avant même d'écrire une seule ligne de code
 Votre travail consiste à compléter les tâches ci-bas. Bien que ce ne soit pas
 obligatoire, il est recommandé de les implémenter dans l'ordre présenté.
 
-### Tâche 1: (`todo`)
+### Tâche 1: (`test-utils`)
 
-### Tâche 2: (`improve-json-errors`)
+Dans le dossier `src/utils`, on trouve deux modules implémentant des structures
+de données de base: `string_array` et `treemap`. Bien que ces modules semblent
+bien fonctionner en apparence, ils ne sont pas accompagnés d'une couverture de
+test suffisante pour qu'on ait pleinement confiance en leur fonctionnement.
 
-### Tâche 3: (`improve-dot-output`)
+Votre première tâche consistera à enrichir le cadre de tests de ces deux
+modules à l'aide de la bibliothèque `libtap`. Vos modifications devront être
+enregistrés sur une branche nommée `test-utils`, basée sur le *commit* le plus
+récent de la branche `master`.
 
-### Tâche 4: (`validate-simulation`)
+### Tâche 2: (`memory-leak`)
+
+En l'état actuel, le programme entraîne des fuites de mémoire lorsqu'il est
+invoqué dans certaines situations. À l'aide de l'outil
+[Valgrind](https://valgrind.org/), identifiez les sources de ces fuites et
+apportez les correctifs nécessaires.
+
+Vos modifications devront être sauvegardées sur une branche nommée
+`memory-leak`, basée sur le *commit* le plus récent de votre branche
+`test-utils`. En particulier, vous devez vous assurer qu'il n'y a pas de fuites
+mémoire introduites par les modules `string_array` et `treemap`.
+
+*Suggestion*: commencez par invoquer Valgrind sur les exécutables de test.
+
+### Tâche 3: (`improve-json-errors`)
+
+Lorsqu'on charge des fichiers JSON représentant un scénario ou un plan, le
+programme vérifie si le format est respecté et un message d'erreur est affiché
+en conséquence. Or, le message d'erreur ne donne pas toujours un contexte
+suffisant pour retracer la source de l'erreur.
+
+Votre troisième tâche consistera à améliorer la rétroaction fournie en cas
+d'erreur, en indiquant la ligne à laquelle se trouve l'erreur, ainsi qu'un
+chemin identifiant la partie du document concernée.
+
+### Tâche 4: (`dot-output`)
+
+Lorsqu'on construit un scénario, il est difficile de naviguer à travers le
+document JSON le représentant. Afin d'améliorer l'expérience d'utilisation,
+votre quatrième tâche consistera à ajouter une option `-t [json|dot]` à la
+sous-commande `simprod scenario` qui permet de choisir le format en sortie, les
+deux choix possibles étant `json` (le format par défaut) et `dot` (le format
+reconnu par Graphviz).
 
 ### Dépendance/indépendance entre les tâches
 
@@ -64,8 +102,8 @@ GitLab. Plus précisément, vous devrez utiliser une *requête d'intégration* (
 anglais, *merge request*, aussi parfois appelée *pull request*). Pour cela,
 vous devrez créer une branche pour chacune des tâches demandées. Afin de
 simplifier la correction, il est important de respecter **exactement** la
-nomenclature suggérée (`memory-leak`, `validate-json`, `dot-output`,
-`draw-walk`).
+nomenclature suggérée (`test-utils`, `memory-leak`, `improve-json-errors`,
+`dot-output`).
 
 Dans un premier temps, vous devez répliquer (en anglais *fork*) le programme de
 base disponible. Assurez-vous de bien faire une copie **privée** (sinon les
@@ -123,7 +161,7 @@ suivantes:
   *privé* est très important si vous ne voulez pas que d'autres étudiants
   accèdent à votre solution!
 - Vos tâches doivent se trouver sur des branches nommées **exactement**
-  `memory-leak`, `validate-json`, `dot-output` et `draw-walk`
+  `test-utils`, `memory-leak`, `improve-json-errors` et `dot-output`
 - **Aucune requête d'intégration** ne doit être faite vers le dépôt public
   (sans quoi les autres étudiants pourront voir vos modifications!)
 - **Aucune requête d'intégration** ne doit être fusionnée sur la branche
@@ -192,10 +230,10 @@ dans l'évaluation:
 
 La pondération pour chacune des tâches est distribuée comme suit:
 
-| Tâche                     | Documentation | Requête   |   Code    | Fonctionnalité |  Total    |
-| ------------------------- | ------------- | --------- | --------- | -------------- | --------- |
-| Tâche 1: `memory-leak`    |      0        |     8     |     4     |       8        |    20     |
-| Tâche 2: `dot-output`     |      4        |     8     |     5     |       8        |    25     |
-| Tâche 3: `validate-json`  |      5        |    10     |     5     |      10        |    30     |
-| Tâche 4: `draw-walk`      |      4        |     8     |     5     |       8        |    25     |
-| **Total**                 |   **13**      |  **34**   |  **19**   |    **34**      | **150**   |
+| Tâche                          | Documentation | Requête   |   Code    | Fonctionnalité |  Total    |
+| ------------------------------ | ------------- | --------- | --------- | -------------- | --------- |
+| Tâche 1: `test-utils`          |      5        |    10     |     5     |      10        |    30     |
+| Tâche 2: `memory-leak`         |      0        |     8     |     4     |       8        |    20     |
+| Tâche 3: `improve-json-errors` |     10        |    10     |    10     |      20        |    50     |
+| Tâche 4: `dot-output`          |     10        |    10     |    10     |      20        |    50     |
+| **Total**                      |   **25**      |  **38**   |  **29**   |    **58**      | **150**   |
