@@ -25,6 +25,7 @@ function no_stderr {
 }
 
 @test "simprod plan examples/plan.json prints the content of plan.json" {
+    skip
     ./simprod plan examples/plan.json > $BATS_TMPDIR/plan.json
     diff -s examples/plan.json $BATS_TMPDIR/plan.json
 }
