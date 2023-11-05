@@ -25,6 +25,8 @@ DESCRIPTION\n\
 \n\
     If the target is 'plan', the program displays information about a plan on\n\
     stdout. If no argument is provided, a plan on an empty scenario is used.\n\
+    Otherwise, a valid JSON filepath can be provided, containing the plan to\n\
+    be loaded.\n\
 \n\
     If the target is 'scenario', the program displays information about a\n\
     scenario on stdout. If no argument is provided, an empty scenario is\n\
