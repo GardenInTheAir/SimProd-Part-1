@@ -32,10 +32,9 @@ Rendez-vous sur
 où se trouve le simulateur de production hydroélectrique. Avant-même de créer
 une copie (*fork*), prenez le temps de bien vous familiariser avec la structure
 du projet, les fichiers disponibles, le code source et le fonctionnement
-général du programme.
-
-**Note**: ne négligez pas cette étape importante. Vous devez prévoir un certain
-temps pour comprendre le programme avant même d'écrire une seule ligne de code.
+général du programme. Ne négligez pas cette étape importante. Vous devez
+prévoir un certain temps pour comprendre le programme avant même d'écrire une
+seule ligne de code.
 
 Votre travail consiste à compléter les tâches ci-bas. Bien que ce ne soit pas
 obligatoire, il est recommandé de les implémenter dans l'ordre présenté.
@@ -45,17 +44,23 @@ obligatoire, il est recommandé de les implémenter dans l'ordre présenté.
 Dans le dossier `src/utils`, on trouve deux modules implémentant des structures
 de données de base: `string_array` et `treemap`. Bien que ces modules semblent
 bien fonctionner en apparence, ils ne sont pas accompagnés d'une couverture de
-test suffisante pour qu'on ait pleinement confiance en leur fonctionnement.
+tests suffisante pour qu'on ait pleinement confiance en leur fonctionnement.
 
 Votre première tâche consistera à enrichir le cadre de tests de ces deux
 modules à l'aide de la bibliothèque `libtap`. Vos modifications devront être
 enregistrés sur une branche nommée `test-utils`, basée sur le *commit* le plus
 récent de la branche `master`.
 
-*Note*: Vous devrez créer un nouveau fichier `test_string_array.c` dans lequel
-vous placerez des tests pour le module `string_array`. Pour que la construction
-le prenne en compte, il est nécessaire de mettre à jour le fichier
-`CMakeLists.txt`.
+Vous devrez notamment apporter les changements suivants:
+
+* Enrichir le fichier `test_treemap.c` afin d'offrir une meilleure couverture
+  de tests du module `treemap`
+* Créer un nouveau fichier `test_string_array.c` dans lequel vous placerez des
+  tests pour le module `string_array`
+* Bien organiser le contenu des fichiers `test_treemap.c` et
+  `test_string_array.c` pour en faciliter leur maintenance
+* Mettre à jour le fichier `CMakeLists.txt` afin que le nouveau module de test
+  puisse être inclus dans les tests, notamment pour l'intégration continue
 
 ### Tâche 2: (`memory-leak`)
 
@@ -66,31 +71,48 @@ apportez les correctifs nécessaires.
 
 Vos modifications devront être sauvegardées sur une branche nommée
 `memory-leak`, basée sur le *commit* le plus récent de votre branche
-`test-utils`. En particulier, vous devez vous assurer qu'il n'y a pas de fuites
-mémoire introduites par les modules `string_array` et `treemap`.
+`test-utils`. Vous devez vous assurer qu'il n'y a pas de fuites mémoire
+introduites autant dans les modules internes que dans les exécutables de test.
 
-*Suggestion*: Commencez par invoquer Valgrind sur les exécutables de test.
-Ensuite, invoquez Valgrind sur des exécutions de l'exécutable principal.
+Vous devrez notamment apporter les changements suivants:
 
-### Tâche 3: (`improve-json-errors`)
+* Corriger toutes les fuites mémoire ou les accès mémoires interdits
+* Ajouter des cibles personnalisées de la forme `exec_valgrind_test_*` à l'aide
+  de la fonction `add_custom_target` dans le fichier `CMakeLists.txt` qui
+  permet d'invoquer Valgrind sur chacun des exécutables de test
+* Ajouter une cible `test-valgrind` similaire à `test-unit` à l'aide de la
+  fonction `add_custom_target` qui permet d'invoquer toutes les cibles de la
+  forme `exec_valgrind_test_*`
+* Ajouter quelques tests Bats qui invoquent Valgrind sur l'exécutable principal
+* Ajuster le fichier `.gitlab-ci.yml` afin d'ajouter une étape `test-valgrind`
+  à l'intégration continue
+
+*Suggestions*:
+
+* Commencez par invoquer Valgrind sur les exécutables de test
+* Ensuite, invoquez Valgrind sur des exécutions de l'exécutable principal
+* Explorez les options de Valgrind (`man valgrind`), notamment `--leak-check`
+  et `--error-exitcode`
+
+### Tâche 3: (`dot-output`)
+
+Lorsqu'on construit un scénario, il est difficile de naviguer à travers le
+document JSON le représentant. Afin d'améliorer l'expérience d'utilisation,
+votre troisième tâche consistera à ajouter une option `-t [json|dot]` à la
+sous-commande `simprod scenario` qui permet de choisir le format en sortie, les
+deux choix possibles étant `json` (le format par défaut) et `dot` (le format
+reconnu par Graphviz).
+
+### Tâche 4: (`improve-json-errors`)
 
 Lorsqu'on charge des fichiers JSON représentant un scénario ou un plan, le
 programme vérifie si le format est respecté et un message d'erreur est affiché
 en conséquence. Or, le message d'erreur ne donne pas toujours un contexte
 suffisant pour retracer la source de l'erreur.
 
-Votre troisième tâche consistera à améliorer la rétroaction fournie en cas
+Votre quatrième tâche consistera à améliorer la rétroaction fournie en cas
 d'erreur, en indiquant la ligne à laquelle se trouve l'erreur, ainsi qu'un
 chemin identifiant la partie du document concernée.
-
-### Tâche 4: (`dot-output`)
-
-Lorsqu'on construit un scénario, il est difficile de naviguer à travers le
-document JSON le représentant. Afin d'améliorer l'expérience d'utilisation,
-votre quatrième tâche consistera à ajouter une option `-t [json|dot]` à la
-sous-commande `simprod scenario` qui permet de choisir le format en sortie, les
-deux choix possibles étant `json` (le format par défaut) et `dot` (le format
-reconnu par Graphviz).
 
 ### Dépendance/indépendance entre les tâches
 
@@ -108,8 +130,8 @@ GitLab. Plus précisément, vous devrez utiliser une *requête d'intégration* (
 anglais, *merge request*, aussi parfois appelée *pull request*). Pour cela,
 vous devrez créer une branche pour chacune des tâches demandées. Afin de
 simplifier la correction, il est important de respecter **exactement** la
-nomenclature suggérée (`test-utils`, `memory-leak`, `improve-json-errors`,
-`dot-output`).
+nomenclature suggérée (`test-utils`, `memory-leak`, `dot-output` et
+`improve-json-errors`).
 
 Dans un premier temps, vous devez répliquer (en anglais *fork*) le programme de
 base disponible. Assurez-vous de bien faire une copie **privée** (sinon les
@@ -117,10 +139,10 @@ autres étudiantes et étudiants du groupe pourront voir votre solution et vous
 serez alors responsable s'il y a plagiat). Ensuite, vous devrez donner accès
 à votre projet en mode *Maintainer* aux utilisateurs `blondin_al` et `dogny_g`.
 
-Supposons que vous avez complété la branche `memory-leak` sur votre dépôt local
+Supposons que vous avez complété la branche `test-utils` sur votre dépôt local
 et que vous souhaitez la partager. Alors il vous suffit de pousser la branche
-`memory-leak` sur votre propre dépôt puis de créer une requête d'intégration de
-la branche `memory-leak` à la branche `master` (toujours dans votre dépôt). Il
+`test-utils` sur votre propre dépôt puis de créer une requête d'intégration de
+la branche `test-utils` à la branche `master` (toujours dans votre dépôt). Il
 est recommandé de vous inspirer de la requête d'exemple [du TP2 de l'automne
 2017](https://gitlab.com/ablondin/inf3135-aut2017-tp2/merge_requests/1) pour un
 exemple de requête bien rédigée.
@@ -142,20 +164,21 @@ vers la branche `master` de votre propre dépôt.
 
 ## Tests automatiques
 
-Actuellement, lorsqu'on entre la commande
+Actuellement, on peut invoquer différents tests unitaires et fonctionnels:
 
 ```sh
-$ make test test-bats
+# Tests unitaires
+$ make test
+$ make test-unit
+# Tests fonctionnaires
+$ make test-bats
 ```
 
-une suite de tests est lancée. Lorsque vous apporterez des modifications au
-programme, vous devez vous assurer que celles-ci ne brisent pas les suites de
-tests (autrement dit, il s'agit de **tests de régression** et vous devez en
-tenir compte dans vos modifications).
-
-Lorsque vous allez apporter des modifications au logiciel, vous devrez
-également ajouter ou modifier des suites de tests afin d'illustrer que ce que
-vous avez fait est fonctionnel et ne brise pas l'état actuel du projet.
+Lorsque vous apporterez des modifications au programme, vous devez vous assurer
+que celles-ci ne brisent pas les suites de tests (autrement dit, il s'agit de
+**tests de régression** et vous devez en tenir compte dans vos modifications).
+Il se peut que vous ayez besoin d'ajuster certains tests dans certains cas, ou
+d'en ajouter de nouveaux.
 
 ## Contraintes
 
@@ -167,7 +190,7 @@ suivantes:
   *privé* est très important si vous ne voulez pas que d'autres étudiants
   accèdent à votre solution!
 - Vos tâches doivent se trouver sur des branches nommées **exactement**
-  `test-utils`, `memory-leak`, `improve-json-errors` et `dot-output`
+  `test-utils`, `memory-leak`, `dot-output` et `improve-json-errors`
 - **Aucune requête d'intégration** ne doit être faite vers le dépôt public
   (sans quoi les autres étudiants pourront voir vos modifications!)
 - **Aucune requête d'intégration** ne doit être fusionnée sur la branche
@@ -239,7 +262,7 @@ La pondération pour chacune des tâches est distribuée comme suit:
 | Tâche                          | Documentation | Requête   |   Code    | Fonctionnalité |  Total    |
 | ------------------------------ | ------------- | --------- | --------- | -------------- | --------- |
 | Tâche 1: `test-utils`          |      5        |    10     |     5     |      10        |    30     |
-| Tâche 2: `memory-leak`         |      0        |     8     |     4     |       8        |    20     |
-| Tâche 3: `improve-json-errors` |     10        |    10     |    10     |      20        |    50     |
-| Tâche 4: `dot-output`          |     10        |    10     |    10     |      20        |    50     |
-| **Total**                      |   **25**      |  **38**   |  **29**   |    **58**      | **150**   |
+| Tâche 2: `memory-leak`         |      0        |    10     |     5     |      15        |    30     |
+| Tâche 3: `dot-output`          |     10        |    10     |     5     |      20        |    45     |
+| Tâche 4: `improve-json-errors` |     10        |    10     |    10     |      15        |    45     |
+| **Total**                      |   **25**      |  **40**   |  **25**   |    **60**      | **150**   |
