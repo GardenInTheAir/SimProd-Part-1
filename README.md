@@ -62,6 +62,8 @@ Les tests unitaires peuvent être lancés comme suit:
 ```sh
 # Pour lancer tous les tests
 $ make test
+# Aussi
+$ make test-unit
 # Pour lancer un exécutable de test spécifique (par exemple test_timeline)
 $ ./test_timeline
 ```
@@ -70,7 +72,7 @@ Les tests fonctionnels peuvent être lancés comme suit:
 
 ```sh
 # Pour lancer tous les tests
-$ make bats
+$ make test-bats
 # Pour lancer un test Bats spécifique (par exemple simprod.bats)
 $ ../external/bats-core/bin/bats ../tests/simprod.bats
 ```
