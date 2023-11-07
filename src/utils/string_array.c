@@ -25,7 +25,7 @@ void string_array_delete(struct StringArray* sa) {
 void string_array_append(struct StringArray* sa, const char* s) {
   if (sa->capacity == sa->size) {
     sa->capacity *= 2;
-    sa->strings = reallocarray(sa->strings, sa->capacity, sizeof(sizeof(char*)));
+    sa->strings = realloc(sa->strings, sa->capacity * sizeof(sizeof(char*)));
   }
   sa->strings[sa->size] = strdup(s);
   ++sa->size;
