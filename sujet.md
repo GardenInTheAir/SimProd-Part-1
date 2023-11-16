@@ -103,6 +103,40 @@ sous-commande `simprod scenario` qui permet de choisir le format en sortie, les
 deux choix possibles étant `json` (le format par défaut) et `dot` (le format
 reconnu par Graphviz).
 
+Plus précisément, vous devriez produire un graphe orienté respectant les
+critères suivants:
+
+* Il y a un noeud qui représente la ligne du temps (`timeline`), avec son
+  nombre de pas de temps et les durées de ses pas de temps futurs
+* Pour chaque lien de transport (`link`), on a un noeud qui représente ce lien,
+  avec son identifiant
+* Pour chaque centrale (`plant`), on a un noeud qui représente la centrale,
+  avec son identifiant et ses puissances minimales/maximales pour chaque pas de
+  temps
+* Pour chaque zone (`zone`), on a un noeud qui représente la zone, avec son
+  identifiant et la demande électrique prévue, pour chaque pas de temps
+* Pour chaque centrale (`plant`), il existe un arc (une flèche) de cette
+  centrale vers la zone à laquelle elle appartient
+* Pour chaque lien de transport (`link`), il existe un arc (une flèche) de sa
+  zone source vers le lien, et du lien vers sa zone cible
+* Il n'y a pas de lien entre la ligne du temps et les autres composantes du
+  scénario
+
+Des exemples de fichiers au format DOT et au format PNG sont disponibles dans
+le répertoire [`images`](./images) du présent répertoire. Vous n'êtes pas tenus
+de respecter exactement le même style graphique que dans ces exemples, mais on
+devrait minimalement respecter les contraintes de style suivantes:
+
+* Les 4 types de noeuds (`link`, `plant`, `timeline`, `zone`) devraient avoir
+  une apparence qui permet de les distinguer facilement au niveau visuel
+* Les flèches doivent être orientées dans la bonne direction
+* Les relations entre centrale et zone doivent être représentées par une flèche
+  qui identifie la relation *faire partie de* plutôt qu'une simple flèche
+
+Afin de vous donner confiance que vos modifications ont été bien implémentées,
+vous devez également fournir des tests unitaires et des tests fonctionnels
+illustrant la nouvelle fonctionnalité.
+
 ### Tâche 4: (`improve-json-errors`)
 
 Lorsqu'on charge des fichiers JSON représentant un scénario ou un plan, le
