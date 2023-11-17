@@ -137,16 +137,11 @@ Afin de vous donner confiance que vos modifications ont été bien implémentée
 vous devez également fournir des tests unitaires et des tests fonctionnels
 illustrant la nouvelle fonctionnalité.
 
-### Tâche 4: (`improve-json-errors`)
+### Tâche 4: (`improve-json-errors`) **Déplacée au TP3**
 
-Lorsqu'on charge des fichiers JSON représentant un scénario ou un plan, le
-programme vérifie si le format est respecté et un message d'erreur est affiché
-en conséquence. Or, le message d'erreur ne donne pas toujours un contexte
-suffisant pour retracer la source de l'erreur.
-
-Votre quatrième tâche consistera à améliorer la rétroaction fournie en cas
-d'erreur, en indiquant la ligne à laquelle se trouve l'erreur, ainsi qu'un
-chemin identifiant la partie du document concernée.
+**Note**: la tâche 4 a été déplacée dans le 3e travail pratique. Vous n'avez
+donc pas à la compléter dans ce 2e travail pratique. La grille de correction
+plus bas a été modifiée en conséquence.
 
 ### Dépendance/indépendance entre les tâches
 
@@ -249,7 +244,7 @@ courriel ne sera acceptée** (le travail sera considéré comme non remis).
 
 ## Barème
 
-Pour chacune des quatre tâches, les critères suivants seront pris en compte
+Pour chacune des trois tâches, les critères suivants seront pris en compte
 dans l'évaluation:
 
 **Documentation du code source**
@@ -297,6 +292,5 @@ La pondération pour chacune des tâches est distribuée comme suit:
 | ------------------------------ | ------------- | --------- | --------- | -------------- | --------- |
 | Tâche 1: `test-utils`          |      5        |    10     |     5     |      10        |    30     |
 | Tâche 2: `memory-leak`         |      0        |    10     |     5     |      15        |    30     |
-| Tâche 3: `dot-output`          |     10        |    10     |     5     |      20        |    45     |
-| Tâche 4: `improve-json-errors` |     10        |    10     |    10     |      15        |    45     |
-| **Total**                      |   **25**      |  **40**   |  **25**   |    **60**      | **150**   |
+| Tâche 3: `dot-output`          |      5        |    10     |     5     |      20        |    40     |
+| **Total**                      |   **10**      |  **30**   |  **15**   |    **45**      | **100**   |
