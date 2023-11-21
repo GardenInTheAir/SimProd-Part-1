@@ -106,6 +106,7 @@ add_test_executable(plant src/component/test_plant.c)
 add_test_executable(scenario src/test_scenario.c)
 add_test_executable(timeline src/test_timeline.c)
 add_test_executable(treemap src/utils/test_treemap.c)
+#add_test_executable(string_array src/utils/test_string_array.c)
 add_test_executable(zone src/component/test_zone.c)
 
 add_custom_target(test-unit
