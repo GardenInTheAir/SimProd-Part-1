@@ -103,16 +103,45 @@ sous-commande `simprod scenario` qui permet de choisir le format en sortie, les
 deux choix possibles étant `json` (le format par défaut) et `dot` (le format
 reconnu par Graphviz).
 
-### Tâche 4: (`improve-json-errors`)
+Plus précisément, vous devriez produire un graphe orienté respectant les
+critères suivants:
 
-Lorsqu'on charge des fichiers JSON représentant un scénario ou un plan, le
-programme vérifie si le format est respecté et un message d'erreur est affiché
-en conséquence. Or, le message d'erreur ne donne pas toujours un contexte
-suffisant pour retracer la source de l'erreur.
+* Il y a un noeud qui représente la ligne du temps (`timeline`), avec son
+  nombre de pas de temps et les durées de ses pas de temps futurs
+* Pour chaque lien de transport (`link`), on a un noeud qui représente ce lien,
+  avec son identifiant
+* Pour chaque centrale (`plant`), on a un noeud qui représente la centrale,
+  avec son identifiant et ses puissances minimales/maximales pour chaque pas de
+  temps
+* Pour chaque zone (`zone`), on a un noeud qui représente la zone, avec son
+  identifiant et la demande électrique prévue, pour chaque pas de temps
+* Pour chaque centrale (`plant`), il existe un arc (une flèche) de cette
+  centrale vers la zone à laquelle elle appartient
+* Pour chaque lien de transport (`link`), il existe un arc (une flèche) de sa
+  zone source vers le lien, et du lien vers sa zone cible
+* Il n'y a pas de lien entre la ligne du temps et les autres composantes du
+  scénario
 
-Votre quatrième tâche consistera à améliorer la rétroaction fournie en cas
-d'erreur, en indiquant la ligne à laquelle se trouve l'erreur, ainsi qu'un
-chemin identifiant la partie du document concernée.
+Des exemples de fichiers au format DOT et au format PNG sont disponibles dans
+le répertoire [`images`](./images) du présent répertoire. Vous n'êtes pas tenus
+de respecter exactement le même style graphique que dans ces exemples, mais on
+devrait minimalement respecter les contraintes de style suivantes:
+
+* Les 4 types de noeuds (`link`, `plant`, `timeline`, `zone`) devraient avoir
+  une apparence qui permet de les distinguer facilement au niveau visuel
+* Les flèches doivent être orientées dans la bonne direction
+* Les relations entre centrale et zone doivent être représentées par une flèche
+  qui identifie la relation *faire partie de* plutôt qu'une simple flèche
+
+Afin de vous donner confiance que vos modifications ont été bien implémentées,
+vous devez également fournir des tests unitaires et des tests fonctionnels
+illustrant la nouvelle fonctionnalité.
+
+### Tâche 4: (`improve-json-errors`) **Déplacée au TP3**
+
+**Note**: la tâche 4 a été déplacée dans le 3e travail pratique. Vous n'avez
+donc pas à la compléter dans ce 2e travail pratique. La grille de correction
+plus bas a été modifiée en conséquence.
 
 ### Dépendance/indépendance entre les tâches
 
@@ -215,7 +244,7 @@ courriel ne sera acceptée** (le travail sera considéré comme non remis).
 
 ## Barème
 
-Pour chacune des quatre tâches, les critères suivants seront pris en compte
+Pour chacune des trois tâches, les critères suivants seront pris en compte
 dans l'évaluation:
 
 **Documentation du code source**
@@ -263,6 +292,5 @@ La pondération pour chacune des tâches est distribuée comme suit:
 | ------------------------------ | ------------- | --------- | --------- | -------------- | --------- |
 | Tâche 1: `test-utils`          |      5        |    10     |     5     |      10        |    30     |
 | Tâche 2: `memory-leak`         |      0        |    10     |     5     |      15        |    30     |
-| Tâche 3: `dot-output`          |     10        |    10     |     5     |      20        |    45     |
-| Tâche 4: `improve-json-errors` |     10        |    10     |    10     |      15        |    45     |
-| **Total**                      |   **25**      |  **40**   |  **25**   |    **60**      | **150**   |
+| Tâche 3: `dot-output`          |      5        |    10     |     5     |      20        |    40     |
+| **Total**                      |   **10**      |  **30**   |  **15**   |    **45**      | **100**   |
