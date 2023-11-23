@@ -116,6 +116,7 @@ add_custom_target(test-unit
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_test_scenario
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_test_timeline
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_test_treemap
+    COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_test_string_array
     COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_test_zone)
 
 # Bats
