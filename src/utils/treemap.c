@@ -43,7 +43,15 @@ void treemap_insert_node(struct TreeNode** node,
                          double value) {
   if (*node == NULL) {
     *node = malloc(sizeof(struct TreeNode));
+    if (*node == NULL) {
+    	fprintf(stderr, "Error in memory allocation.\n");
+    	exit(EXIT_FAILURE);
+    }
     (*node)->kv.key = strdup(key);
+    if ((*node)->kv.key == NULL) {
+    	fprintf(stderr, "Error in memory allocation.\n");
+    	exit(EXIT_FAILURE);
+    }
     (*node)->kv.value = value;
     (*node)->left = NULL;
     (*node)->right = NULL;
@@ -142,6 +150,12 @@ bool treemap_has_key(const struct Treemap* t, const char* key) {
   return treemap_get_node(t->root, key) != NULL;
 }
 
+/**
+ * Adds the keys of a tree map to a string
+ *
+ * @param node	The root of the tree map
+ * @param sa	The string array to which we append
+ */
 void treemap_add_keys(const struct TreeNode* node,
                       struct StringArray* sa) {
   if (node != NULL) {

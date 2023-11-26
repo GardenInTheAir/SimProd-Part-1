@@ -2,12 +2,17 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
 
 // Initialization
 // --------------
 
 void string_array_initialize(struct StringArray* sa) {
   sa->strings = malloc(sizeof(char*));
+  if (sa->strings == NULL) {
+    	fprintf(stderr, "Error in memory allocation.\n");
+    	exit(EXIT_FAILURE);
+  }
   sa->size = 0;
   sa->capacity = 1;
 }
@@ -26,7 +31,15 @@ void string_array_append(struct StringArray* sa, const char* s) {
   if (sa->capacity == sa->size) {
     sa->capacity *= 2;
     sa->strings = realloc(sa->strings, sa->capacity * sizeof(sizeof(char*)));
+    if (sa->strings == NULL) {
+    	fprintf(stderr, "Error in memory allocation.\n");
+    	exit(EXIT_FAILURE);
+    }
   }
   sa->strings[sa->size] = strdup(s);
+  if (sa->strings[sa->size] == NULL) {
+  	fprintf(stderr, "Error in memory allocation.\n");
+  	exit(EXIT_FAILURE);
+  }
   ++sa->size;
 }
