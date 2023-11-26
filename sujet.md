@@ -5,7 +5,7 @@ programme qui permet de simuler la production d'un ensemble de centrales
 hydroélectriques réparties dans des zones qui sont elles-mêmes connectées par
 des liens de transport.
 
-Le travail doit être réalisé **seul**. Il doit être remis au plus tard le **29
+Le travail doit être réalisé **seul**. Il doit être remis au plus tard le **30
 novembre 2023** à **23h59**.  À partir de minuit, une pénalité de **2% par
 heure** de retard sera appliquée.
 
@@ -235,7 +235,7 @@ pouvant aller jusqu'à **50%** de la note totale pourrait être appliquée.
 
 ## Remise
 
-Votre travail doit être remis au plus tard le **29 novembre 2023** à **23h59**.
+Votre travail doit être remis au plus tard le **30 novembre 2023** à **23h59**.
 À partir de minuit, une pénalité de **2% par heure** de retard sera appliquée.
 
 La remise se fait **obligatoirement** par l'intermédiaire de la plateforme
