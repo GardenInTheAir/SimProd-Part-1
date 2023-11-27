@@ -86,10 +86,13 @@ json_t* plan_to_json(const struct Plan* plan) {
         double production = 0.0;
         if (treemap_has_key(plan->productions + t, sa.strings[p]))
           production = treemap_get(plan->productions + t, sa.strings[p]);
-        json_array_append(j_plant_productions, json_real(production));
+        json_t* json_real_var = json_real(production);
+        json_array_append(j_plant_productions, json_real_var);
+        json_decref(json_real_var);
       }
       json_object_set(j_productions, sa.strings[p], j_plant_productions);
       json_decref(j_plant_productions);
+
     }
     string_array_delete(&sa);
   }
