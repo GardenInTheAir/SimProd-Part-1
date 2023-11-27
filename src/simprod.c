@@ -88,6 +88,7 @@ void initialize_empty_scenario(struct Scenario* scenario) {
   struct Timeline timeline;
   timeline_initialize(&timeline, 0, durations);
   scenario_initialize(scenario, &timeline);
+  timeline_free(&timeline);
 }
 
 /**
