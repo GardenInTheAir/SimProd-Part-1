@@ -21,6 +21,9 @@ void string_array_initialize(struct StringArray* sa) {
 // -----------
 
 void string_array_delete(struct StringArray* sa) {
+  for (unsigned int i = 0; i < sa->size; i++) {
+    free(sa->strings[i]);
+  }
   free(sa->strings);
 }
 
