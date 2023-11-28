@@ -121,36 +121,36 @@ add_custom_target(test-unit
 
 macro(add_valgrind_test name path)
 	add_executable(valgrind_test_${name}
-        	${path}
-        	src/component/link.c
-        	src/component/link.h
-        	src/component/plant.c
-       	src/component/plant.h
-       	src/component/zone.c
-       	src/component/zone.h
-        	src/plan.c
-        	src/plan.h
-        	src/scenario.c
-        	src/scenario.h
-        	src/timeline.c
-        	src/timeline.h
-        	src/utils/string_array.c
-        	src/utils/string_array.h
-        	src/utils/treemap.c
-        	src/utils/treemap.h
-        	src/validation.c
-        	src/validation.h)
+            ${path}
+            src/component/link.c
+            src/component/link.h
+            src/component/plant.c
+	    src/component/plant.h
+	    src/component/zone.c
+	    src/component/zone.h
+	    src/plan.c
+	    src/plan.h
+	    src/scenario.c
+	    src/scenario.h
+	    src/timeline.c
+	    src/timeline.h
+	    src/utils/string_array.c
+	    src/utils/string_array.h
+	    src/utils/treemap.c
+	    src/utils/treemap.h
+	    src/validation.c
+	    src/validation.h)
     	target_include_directories(valgrind_test_${name}
-        	PRIVATE src
-                	${CMAKE_CURRENT_BINARY_DIR}/external/jansson/include
-                	${CMAKE_CURRENT_BINARY_DIR}/external/libtap)
+	    PRIVATE src
+		    ${CMAKE_CURRENT_BINARY_DIR}/external/jansson/include
+		    ${CMAKE_CURRENT_BINARY_DIR}/external/libtap)
     	target_link_libraries(valgrind_test_${name}
-        	jansson
-        	tap)
+	    jansson
+	    tap)
     	add_test(NAME valgrind_test_${name} COMMAND valgrind_test_${name})
 	add_custom_target(exec_valgrind_test_${name}
-		COMMAND valgrind --error-exitcode=1 --leak-check=full $<TARGET_FILE:test_${name}>
-    		DEPENDS test_${name})
+	    COMMAND valgrind --error-exitcode=1 --leak-check=full $<TARGET_FILE:test_${name}>
+	    DEPENDS test_${name})
 endmacro(add_valgrind_test)
 
 add_valgrind_test(link src/component/test_link.c)
@@ -162,7 +162,6 @@ add_valgrind_test(treemap src/utils/test_treemap.c)
 add_valgrind_test(string_array src/utils/test_string_array.c)
 add_valgrind_test(zone src/component/test_zone.c)
 
-
 add_custom_target(test-valgrind
 	COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_valgrind_test_link
 	COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_valgrind_test_plan
@@ -172,7 +171,6 @@ add_custom_target(test-valgrind
 	COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_valgrind_test_treemap
 	COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_valgrind_test_string_array
 	COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target exec_valgrind_test_zone)
-
 
 # Bats
 # ----
