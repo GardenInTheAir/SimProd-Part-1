@@ -176,6 +176,7 @@ int main(int argc, char* argv[]) {
   if (strcmp(argv[1], "plan") == 0)
     process_plan_target(argc, argv);
   else if (strcmp(argv[1], "scenario") == 0)
+    // TODO : ajouter option "-t [json|dot]
     process_scenario_target(argc, argv);
   return 0;
 }
