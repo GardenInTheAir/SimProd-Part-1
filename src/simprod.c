@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 #include <jansson.h>
 
@@ -32,6 +33,11 @@ DESCRIPTION\n\
     scenario on stdout. If no argument is provided, an empty scenario is\n\
     used. Otherwise, a valid JSON filepath can be provided, containing the\n\
     scenario to be loaded.\n\
+\n\
+    The sub-command '-t' is only available for the target 'scenario' with its\n\
+    two options 'json' or 'dot'. This sub-command allows the choice of an output\n\
+    format either in a .json file or a .dot file. If this sub-command is used\n\
+    without any option, the json output format will be chosen by default.\n\
 \n"
 
 // Errors
@@ -49,10 +55,30 @@ void report_error_non_recognized_target(const char* target) {
 
 /**
  * Reports an error about having passed too many arguments
+ *
+ * @param target  The provided target
  */
 void report_error_too_many_arguments(const char* target) {
   fprintf(stderr, "Too many arguments for target '%s'\n", target);
   fprintf(stderr, USAGE);
+}
+
+/**
+ * Reports an error about having an unrecognized option for the sub-command "-t"
+ *
+ */
+void report_error_non_recognized_option_for_t() {
+  fprintf(stderr, "Unrecognized option for the sub-command \"-t\"\n");
+  fprintf(stderr, USAGE);
+}
+
+/**
+ * Reports an error about having an unrecognized option for the sub-command "-t"
+ *
+ * @param filename  The json filename meant to be created
+ */
+void report_error_writing_json_file(char * filename) {
+  fprintf(stderr, "Error writing to file: %s\n", filename);
 }
 
 /**
@@ -62,6 +88,82 @@ void report_error_too_many_arguments(const char* target) {
  */
 void report_error_loading_json_from_file(json_error_t error) {
   fprintf(stderr, "Problem while loading JSON file: %s\n", error.text);
+}
+
+// Filename manipulations
+// ----------------------
+
+/*
+ * removes extension from the name of the inputed file.
+ *
+ * @param input_filename	The name of the inputed file
+ */
+void remove_extension_input_filename(char * input_filename) {
+  const char * suffix_to_remove = ".json";
+  size_t suffix_length = strlen(suffix_to_remove);
+
+  size_t input_filename_length = strlen(input_filename);
+    if (input_filename_length >= suffix_length &&
+      strncmp(input_filename + input_filename_length - suffix_length, suffix_to_remove, suffix_length) == 0) {
+      input_filename[input_filename_length - suffix_length] = '\0';
+    }
+}
+
+// File path manipulations
+// -----------------------
+
+/*
+ * Extracts the name of the executable file from its path.
+ *
+ * @param path		The path of the executable file
+ * @param result	The buffer where the extracted name is saved
+ * @param result_size	The size of the buffer
+ */
+void extract_executable_name(const char* path, char* result, size_t result_size) {
+    const char* last_slash = strrchr(path, '/');
+    if (last_slash != NULL) {
+        strncpy(result, last_slash + 1, result_size - 1);
+        result[result_size - 1] = '\0';
+    } else {
+        strncpy(result, path, result_size - 1);
+        result[result_size - 1] = '\0';
+    }
+}
+
+/*
+ * Removes the name of the executable file from its path.
+ *
+ * @param path	The path of the executable file
+ */
+void remove_executable_name(const char* path) {
+  char* last_slash = strrchr(path, '/');
+  if (last_slash != NULL) {
+    *last_slash = '\0';
+  }
+}
+
+/*
+ * Gets the complete path of the output file to be generated depending on the
+ * inputed filename.
+ *
+ * @param input_filename	The name of the inputed file
+ */
+char * get_output_file_path(char * input_filename) {
+  char path[] = __FILE__;
+  remove_executable_name(path);
+  
+  char extracted_filename[strlen(input_filename)];
+  extract_executable_name(input_filename,extracted_filename,strlen(input_filename)+1);
+  
+  size_t path_length = strlen(path);
+  size_t extracted_filename_length = strlen(extracted_filename);
+  size_t constant_part_length = strlen("/../examples/_output.json");
+  size_t needed_size = path_length + extracted_filename_length + constant_part_length + 1;
+
+  char * output_file_path = malloc(needed_size);
+  snprintf(output_file_path, needed_size, "%s/../examples/%s_output.json", path, extracted_filename);
+
+  return output_file_path;
 }
 
 // Targets
@@ -133,32 +235,57 @@ void process_plan_target(int argc, char* argv[]) {
  * @param argv  The application arguments
  */
 void process_scenario_target(int argc, char* argv[]) {
-  if (argc >= 4) {
+  if (argc >= 6) {
     report_error_too_many_arguments("scenario");
     exit(1);
   }
 
   struct Scenario scenario;
-  json_t* json_output;
-  if (argc == 2) {
-    initialize_empty_scenario(&scenario);
-    json_output = scenario_to_json(&scenario);
+  if (argc <= 4 || ((argc == 5 && strcasecmp(argv[4], "json") == 0))) {
+    json_t* json_output;
+    if (argc == 2) {
+      initialize_empty_scenario(&scenario);
+      json_output = scenario_to_json(&scenario);
+      json_dumpf(json_output, stdout, JSON_INDENT(2));
+      printf("\n");
+      json_decref(json_output);
+      scenario_free(&scenario);
+    } else {
+      char* input_filename = argv[2];
+      json_error_t error;
+      json_t* json_input = json_load_file(input_filename, 0, &error);
+      if (!json_input) {
+        report_error_loading_json_from_file(error);
+        exit(1);
+      }
+      scenario_from_json(&scenario, json_input);
+      json_decref(json_input);
+      json_output = scenario_to_json(&scenario);
+      if (argc == 3) {
+        json_dumpf(json_output, stdout, JSON_INDENT(2));
+        printf("\n");
+      } else {
+        remove_extension_input_filename(input_filename);
+        char * output_file_path = get_output_file_path(input_filename);
+        if (json_dump_file(json_output, output_file_path, JSON_INDENT(2)) != 0) {
+          report_error_writing_json_file(output_file_path);
+          json_decref(json_output);
+          scenario_free(&scenario);
+          exit(1);
+        }
+        free(output_file_path);
+      }
+      json_decref(json_output);
+      scenario_free(&scenario);
+    }
   } else {
-    const char* input_filename = argv[2];
-    json_error_t error;
-    json_t* json_input = json_load_file(input_filename, 0, &error);
-    if (!json_input) {
-      report_error_loading_json_from_file(error);
+    if (strcasecmp(argv[4], "dot") == 0) {
+      printf("TO BE DONE... CREATING .DOT FILE\n");
+    } else {
+      report_error_non_recognized_option_for_t();
       exit(1);
     }
-    scenario_from_json(&scenario, json_input);
-    json_decref(json_input);
-    json_output = scenario_to_json(&scenario);
   }
-  json_dumpf(json_output, stdout, JSON_INDENT(2));
-  printf("\n");
-  json_decref(json_output);
-  scenario_free(&scenario);
 }
 
 // Main
@@ -173,10 +300,10 @@ int main(int argc, char* argv[]) {
     exit(1);
   }
 
-  if (strcmp(argv[1], "plan") == 0)
+  if (strcmp(argv[1], "plan") == 0) {
     process_plan_target(argc, argv);
-  else if (strcmp(argv[1], "scenario") == 0)
-    // TODO : ajouter option "-t [json|dot]
+  } else if (strcmp(argv[1], "scenario") == 0) {
     process_scenario_target(argc, argv);
+  }
   return 0;
 }

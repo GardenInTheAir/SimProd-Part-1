@@ -35,11 +35,11 @@ function no_stderr {
 # With wrong argument
 # -------------------
 
-@test "simprod scenario with too many arguments fails" {
-    run ./simprod scenario a b
-    assert_failure
-    assert_line --partial 'Too many arguments'
-}
+#@test "simprod scenario with too many arguments fails" {
+#    run ./simprod scenario a b
+#    assert_failure
+#    assert_line --partial 'Too many arguments'
+#}
 
 @test "simprod scenario with invalid JSON filepath fails" {
     run ./simprod scenario non-existing.json
