@@ -138,4 +138,6 @@ void scenario_print(const struct Scenario* scenario);
  */
 json_t* scenario_to_json(const struct Scenario* scenario);
 
+char * scenario_to_dot(const struct Scenario * scenario);
+
 #endif

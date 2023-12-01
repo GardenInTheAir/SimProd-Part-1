@@ -19,7 +19,7 @@
     simprod - simulate the energy production and transport through a network\n\
 \n\
 SYNOPSIS\n\
-    simprod [target] [arguments] \n\
+    simprod [target] [arguments] -t [json|dot]\n\
 \n\
 DESCRIPTION\n\
     Without argument, shows this help.\n\
@@ -36,8 +36,8 @@ DESCRIPTION\n\
 \n\
     The sub-command '-t' is only available for the target 'scenario' with its\n\
     two options 'json' or 'dot'. This sub-command allows the choice of an output\n\
-    format either in a .json file or a .dot file. If this sub-command is used\n\
-    without any option, the json output format will be chosen by default.\n\
+    either in a json format or a dot format. If this sub-command is used without\n\
+    any option, the json output format will be chosen by default.\n\
 \n"
 
 // Errors
@@ -90,82 +90,6 @@ void report_error_loading_json_from_file(json_error_t error) {
   fprintf(stderr, "Problem while loading JSON file: %s\n", error.text);
 }
 
-// Filename manipulations
-// ----------------------
-
-/*
- * removes extension from the name of the inputed file.
- *
- * @param input_filename	The name of the inputed file
- */
-void remove_extension_input_filename(char * input_filename) {
-  const char * suffix_to_remove = ".json";
-  size_t suffix_length = strlen(suffix_to_remove);
-
-  size_t input_filename_length = strlen(input_filename);
-    if (input_filename_length >= suffix_length &&
-      strncmp(input_filename + input_filename_length - suffix_length, suffix_to_remove, suffix_length) == 0) {
-      input_filename[input_filename_length - suffix_length] = '\0';
-    }
-}
-
-// File path manipulations
-// -----------------------
-
-/*
- * Extracts the name of the executable file from its path.
- *
- * @param path		The path of the executable file
- * @param result	The buffer where the extracted name is saved
- * @param result_size	The size of the buffer
- */
-void extract_executable_name(const char* path, char* result, size_t result_size) {
-    const char* last_slash = strrchr(path, '/');
-    if (last_slash != NULL) {
-        strncpy(result, last_slash + 1, result_size - 1);
-        result[result_size - 1] = '\0';
-    } else {
-        strncpy(result, path, result_size - 1);
-        result[result_size - 1] = '\0';
-    }
-}
-
-/*
- * Removes the name of the executable file from its path.
- *
- * @param path	The path of the executable file
- */
-void remove_executable_name(const char* path) {
-  char* last_slash = strrchr(path, '/');
-  if (last_slash != NULL) {
-    *last_slash = '\0';
-  }
-}
-
-/*
- * Gets the complete path of the output file to be generated depending on the
- * inputed filename.
- *
- * @param input_filename	The name of the inputed file
- */
-char * get_output_file_path(char * input_filename) {
-  char path[] = __FILE__;
-  remove_executable_name(path);
-  
-  char extracted_filename[strlen(input_filename)];
-  extract_executable_name(input_filename,extracted_filename,strlen(input_filename)+1);
-  
-  size_t path_length = strlen(path);
-  size_t extracted_filename_length = strlen(extracted_filename);
-  size_t constant_part_length = strlen("/../examples/_output.json");
-  size_t needed_size = path_length + extracted_filename_length + constant_part_length + 1;
-
-  char * output_file_path = malloc(needed_size);
-  snprintf(output_file_path, needed_size, "%s/../examples/%s_output.json", path, extracted_filename);
-
-  return output_file_path;
-}
-
 // Targets
 // -------
 
@@ -191,6 +115,19 @@ void initialize_empty_scenario(struct Scenario* scenario) {
   timeline_initialize(&timeline, 0, durations);
   scenario_initialize(scenario, &timeline);
   timeline_free(&timeline);
+}
+
+////////////////////////////////////////////
+int load_scenario_from_json (char * input_filename, struct Scenario * scenario) {
+  json_error_t error;
+  json_t * json_input = json_load_file(input_filename, 0, &error);
+  if (!json_input) {
+    report_error_loading_json_from_file(error);
+    return 1;
+  }
+  scenario_from_json(scenario, json_input);
+  json_decref(json_input);
+  return 0;
 }
 
 /**
@@ -235,7 +172,7 @@ void process_plan_target(int argc, char* argv[]) {
  * @param argv  The application arguments
  */
 void process_scenario_target(int argc, char* argv[]) {
-  if (argc >= 6) {
+  if (argc >= 6 || (argc >= 4 && strcmp(argv[3], "-t") != 0)) {
     report_error_too_many_arguments("scenario");
     exit(1);
   }
@@ -246,46 +183,39 @@ void process_scenario_target(int argc, char* argv[]) {
     if (argc == 2) {
       initialize_empty_scenario(&scenario);
       json_output = scenario_to_json(&scenario);
-      json_dumpf(json_output, stdout, JSON_INDENT(2));
-      printf("\n");
-      json_decref(json_output);
-      scenario_free(&scenario);
     } else {
-      char* input_filename = argv[2];
-      json_error_t error;
-      json_t* json_input = json_load_file(input_filename, 0, &error);
-      if (!json_input) {
-        report_error_loading_json_from_file(error);
-        exit(1);
-      }
-      scenario_from_json(&scenario, json_input);
-      json_decref(json_input);
-      json_output = scenario_to_json(&scenario);
-      if (argc == 3) {
-        json_dumpf(json_output, stdout, JSON_INDENT(2));
-        printf("\n");
-      } else {
-        remove_extension_input_filename(input_filename);
-        char * output_file_path = get_output_file_path(input_filename);
-        if (json_dump_file(json_output, output_file_path, JSON_INDENT(2)) != 0) {
-          report_error_writing_json_file(output_file_path);
-          json_decref(json_output);
-          scenario_free(&scenario);
+        //const char* input_filename = argv[2];
+        
+        if (load_scenario_from_json(argv[2], &scenario) == 1) {
           exit(1);
         }
-        free(output_file_path);
-      }
-      json_decref(json_output);
-      scenario_free(&scenario);
+        json_output = scenario_to_json(&scenario);
     }
+    json_dumpf(json_output, stdout, JSON_INDENT(2));
+    printf("\n");
+    json_decref(json_output);
   } else {
     if (strcasecmp(argv[4], "dot") == 0) {
-      printf("TO BE DONE... CREATING .DOT FILE\n");
+    
+      //const char* input_filename = argv[2];
+      
+      if (load_scenario_from_json(argv[2], &scenario) == 1) {
+        exit(1);
+      }
+      
+      char * dot_output = scenario_to_dot(&scenario);
+      if (dot_output != NULL) {
+        printf("%s", dot_output);
+        free(dot_output);
+      } else {
+        printf("Error dot_output : dot_output is NULL !");
+      }
     } else {
       report_error_non_recognized_option_for_t();
       exit(1);
     }
   }
+  scenario_free(&scenario);
 }
 
 // Main
