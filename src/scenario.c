@@ -79,6 +79,59 @@ void scenario_add_zones_from_json(struct Scenario* scenario,
   }
 }
 
+/**
+ * Makes a timeline future timesteps durations table into a string
+ *
+ * @param future_durations		The timeline future timesteps durations
+ * @param num_future_timesteps	The timeline number of future timesteps
+ * @return string_future_durations	The concatenated string of the future durations
+ */
+char * string_timeline_future_durations(int* future_durations, unsigned int num_future_timesteps) {
+  char * string_future_durations = malloc(num_future_timesteps * 20 + num_future_timesteps - 1);
+
+  if (string_future_durations == NULL) {
+    fprintf(stderr, "Error in memory allocation.\n");
+    exit(1);
+  }
+  string_future_durations[0] = '\0';
+
+  for (int i = 0; i < num_future_timesteps; ++i) {
+    char temp_str[20];
+    snprintf(temp_str, sizeof(temp_str), "%d", future_durations[i]);
+    strcat(string_future_durations, temp_str);
+    if (i < num_future_timesteps - 1) {
+      strcat(string_future_durations, ",");
+    }
+  }
+  return string_future_durations;
+}
+
+/**
+ * Changes a table of type mw into a string
+ *
+ * @param array		The array to change
+ * @param size			The size of the array
+ * @return concatenated_mw_str The concatenated string of mw type values
+ */
+char* string_mw(const mw* array, int size) {
+  char* concatenated_mw_str = malloc(size * 20 + size - 1);
+  if (concatenated_mw_str == NULL) {
+    fprintf(stderr, "Error in memory allocation.\n");
+    exit(1);
+  }
+  concatenated_mw_str[0] = '\0';
+
+  for (int i = 0; i < size; ++i) {
+    char temp_str[20];
+    snprintf(temp_str, sizeof(temp_str), "%.1f", array[i]);
+    strcat(concatenated_mw_str, temp_str);
+    if (i < size - 1) {
+      strcat(concatenated_mw_str, ",");
+    }
+  }
+  return concatenated_mw_str;
+}
+
 // Initialization
 // --------------
 
@@ -206,68 +259,6 @@ json_t* scenario_to_json(const struct Scenario* scenario) {
                    jzones);
 }
 
-//////////////////////////////////////////
-char * string_timeline_future_durations(int* future_durations) {
-  // Allocate memory for the concatenated string
-    char * string_future_durations = malloc(sizeof(future_durations) * 20 + sizeof(future_durations) - 1);  // Assuming a maximum of 20 characters per future duration and a comma between them
-
-    if (string_future_durations == NULL) {
-        fprintf(stderr, "Error in memory allocation.\n");
-        exit(1);
-    }
-
-    // Initialize the string
-    string_future_durations[0] = '\0';
-
-    // Concatenate each future duration to the string
-    for (int i = 0; i < sizeof(string_future_durations); ++i) {
-        char temp_str[20];
-        snprintf(temp_str, sizeof(temp_str), "%d", future_durations[i]);
-
-        // Concatenate the current duration to the string
-        strcat(string_future_durations, temp_str);
-
-        // Add a comma between durations (except for the last one)
-        if (i < sizeof(string_future_durations) - 1) {
-            strcat(string_future_durations, ",");
-        }
-    }
-
-    return string_future_durations;
-}
-
-/////////////////////////////////////
-char* string_mw(const mw* array, int size) {
-    // Allocate memory for the concatenated string
-    char* concatenated_mw_str = malloc(size * 20 + size - 1);  // Assuming a maximum of 20 characters per mw and a comma between them
-
-    if (concatenated_mw_str == NULL) {
-        fprintf(stderr, "Error in memory allocation.\n");
-        exit(1);
-    }
-
-    // Initialize the string
-    concatenated_mw_str[0] = '\0';
-
-    // Concatenate each mw value to the string
-    for (int i = 0; i < size; ++i) {
-        char temp_str[20];
-        snprintf(temp_str, sizeof(temp_str), "%f", array[i]);
-
-        // Concatenate the current mw value to the string
-        strcat(concatenated_mw_str, temp_str);
-
-        // Add a comma between values (except for the last one)
-        if (i < size - 1) {
-            strcat(concatenated_mw_str, ",");
-        }
-    }
-
-    return concatenated_mw_str;
-}
-
-
-/////////////////////////////////
 char * scenario_to_dot(const struct Scenario * scenario) {
   size_t dot_buffer_size = UINT_MAX;
   char * dot_buffer = (char *) malloc(dot_buffer_size);
@@ -275,61 +266,51 @@ char * scenario_to_dot(const struct Scenario * scenario) {
     fprintf(stderr, "Error in memory allocation.\n");
     exit(1);
   }
-  
-  // Initialize the buffer
-    snprintf(dot_buffer, dot_buffer_size, "digraph Scenario {\n");
+  snprintf(dot_buffer, dot_buffer_size, "digraph Scenario {\n");
 
-    // Timeline
-    // OK // future duration problem %s car en int*. need a loop to print it.
-    char * str_future_durations = string_timeline_future_durations(scenario->timeline.future_durations);
-    snprintf(dot_buffer + strlen(dot_buffer), dot_buffer_size - strlen(dot_buffer),
+  // Timeline
+  char * str_future_durations = string_timeline_future_durations(scenario->timeline.future_durations, scenario->timeline.num_future_timesteps);
+  snprintf(dot_buffer + strlen(dot_buffer), dot_buffer_size - strlen(dot_buffer),
                  "  node [shape=Mrecord, style=filled, fillcolor=bisque, fontname=courier];\n  \"timeline\" [label=\"{ Timeline | num-future-timesteps: %d | future-durations: [%s] }\"];\n", scenario->timeline.num_future_timesteps, str_future_durations);
-    free(str_future_durations);
+  free(str_future_durations);
 
-    // Links
-    for (int l = 0; l < scenario->num_links; ++l) {
-      snprintf(dot_buffer + strlen(dot_buffer), dot_buffer_size - strlen(dot_buffer),
+  // Links
+  for (int l = 0; l < scenario->num_links; ++l) {
+    snprintf(dot_buffer + strlen(dot_buffer), dot_buffer_size - strlen(dot_buffer),
                  "  node [shape=Mrecord, style=filled, fillcolor=orange, fontname=courier];\n  \"link_%s\" [label=\"{ Link %s }\"];\n", scenario->links[l].id, scenario->links[l].id);
-    }
+  }
 
-    // Plants
-    // min and max powers problem %s car mw*. need to convert to string to use %s.
-    
-    for (int p = 0; p < scenario->num_plants; ++p) {
-      char * str_min_powers = string_mw(scenario->plants[p].min_powers, sizeof(scenario->plants[p].min_powers));
-      char * str_max_powers = string_mw(scenario->plants[p].max_powers, sizeof(scenario->plants[p].max_powers));
-      snprintf(dot_buffer + strlen(dot_buffer), dot_buffer_size - strlen(dot_buffer),
+  // Plants
+  for (int p = 0; p < scenario->num_plants; ++p) {
+    char * str_min_powers = string_mw(scenario->plants[p].min_powers, 3);
+    char * str_max_powers = string_mw(scenario->plants[p].max_powers, 3);
+    snprintf(dot_buffer + strlen(dot_buffer), dot_buffer_size - strlen(dot_buffer),
                  "  node [shape=Mrecord, style=filled, fillcolor=salmon, fontname=courier];\n  \"plant_%s\" [label=\"{ Plant %s | min-powers: [%s] | max-powers: [%s] }\"];\n", scenario->plants[p].id, scenario->plants[p].id, str_min_powers, str_max_powers);
     free(str_min_powers);
     free(str_max_powers);
-    }
+  }
     
-    // Zones
-    // expected-demands problem %s car mw*. need to convert to string to use %s or loop ?
-    for (int z = 0; z < scenario->num_zones; ++z) {
-      char * str_expected_demands = string_mw(scenario->zones[z].expected_demands, sizeof(scenario->zones[z].expected_demands));
-      snprintf(dot_buffer + strlen(dot_buffer), dot_buffer_size - strlen(dot_buffer),
+  // Zones
+  for (int z = 0; z < scenario->num_zones; ++z) {
+    char * str_expected_demands = string_mw(scenario->zones[z].expected_demands, 3);
+    snprintf(dot_buffer + strlen(dot_buffer), dot_buffer_size - strlen(dot_buffer),
                  "  node [shape=Mrecord, style=filled, fillcolor=palegreen, fontname=courier];\n  \"zone_%s\" [label=\"{ Zone %s | expected-demands: [%s] }\"];\n", scenario->zones[z].id, scenario->zones[z].id, str_expected_demands);
-      free(str_expected_demands);
-    }
+    free(str_expected_demands);
+  }
     
-    // Links Plants to Zones (diamon arrowhead)
-    // plants.zone is const struct zone* not char*.
-    for (int p = 0; p < scenario->num_plants; ++p) {
-      snprintf(dot_buffer + strlen(dot_buffer), dot_buffer_size - strlen(dot_buffer),
+  // Links : Plants to Zones
+  for (int p = 0; p < scenario->num_plants; ++p) {
+    snprintf(dot_buffer + strlen(dot_buffer), dot_buffer_size - strlen(dot_buffer),
                  "  edge [arrowhead=odiamond]\n  \"plant_%s\" -> \"zone_%s\";\n", scenario->plants[p].id, scenario->plants[p].zone->id);
-    }
+  }
 
-    // Links Links to Zones (normal arrow)
-    // link.source and link.target problem char* car they are const struct Zone*.
-    for (int l = 0; l < scenario->num_links; ++l) {
-      snprintf(dot_buffer + strlen(dot_buffer), dot_buffer_size - strlen(dot_buffer),
-                 "  \"zone_%s\" -> \"link_%s\";\n  \"link_%s\" -> \"zone_%s\";\n", scenario->links[l].source->id, scenario->links[l].id, scenario->links[l].id, scenario->links[l].target->id);
-    }
+  // Links : Links to Zones
+  for (int l = 0; l < scenario->num_links; ++l) {
+    snprintf(dot_buffer + strlen(dot_buffer), dot_buffer_size - strlen(dot_buffer),
+                 "  edge [arrowhead=normal]\n  \"zone_%s\" -> \"link_%s\";\n  \"link_%s\" -> \"zone_%s\";\n", scenario->links[l].source->id, scenario->links[l].id, scenario->links[l].id, scenario->links[l].target->id);
+  }
 
-    // Footer
-    snprintf(dot_buffer + strlen(dot_buffer), dot_buffer_size - strlen(dot_buffer), "}\n");
+  snprintf(dot_buffer + strlen(dot_buffer), dot_buffer_size - strlen(dot_buffer), "}\n");
 
-    return dot_buffer;
-
+  return dot_buffer;
 }

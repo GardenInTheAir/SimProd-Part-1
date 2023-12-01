@@ -138,6 +138,12 @@ void scenario_print(const struct Scenario* scenario);
  */
 json_t* scenario_to_json(const struct Scenario* scenario);
 
+/**
+ * Converts a scenario to a DOT value
+ *
+ * @param scenario  The scenario to convert
+ * @return          The DOT value in a string
+ */
 char * scenario_to_dot(const struct Scenario * scenario);
 
 #endif
