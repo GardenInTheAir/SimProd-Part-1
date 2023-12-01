@@ -117,7 +117,13 @@ void initialize_empty_scenario(struct Scenario* scenario) {
   timeline_free(&timeline);
 }
 
-////////////////////////////////////////////
+/**
+ * Loads a scenario from an inputed JSON file.
+ *
+ * @param input_filename	The inputed JSON file
+ * @param scenario		The scenario the JSON is loaded into
+ * @return 1 if there is an error while loading the JSON file. If else, 0.
+ */
 int load_scenario_from_json (char * input_filename, struct Scenario * scenario) {
   json_error_t error;
   json_t * json_input = json_load_file(input_filename, 0, &error);
@@ -184,8 +190,6 @@ void process_scenario_target(int argc, char* argv[]) {
       initialize_empty_scenario(&scenario);
       json_output = scenario_to_json(&scenario);
     } else {
-        //const char* input_filename = argv[2];
-        
         if (load_scenario_from_json(argv[2], &scenario) == 1) {
           exit(1);
         }
@@ -196,13 +200,9 @@ void process_scenario_target(int argc, char* argv[]) {
     json_decref(json_output);
   } else {
     if (strcasecmp(argv[4], "dot") == 0) {
-    
-      //const char* input_filename = argv[2];
-      
       if (load_scenario_from_json(argv[2], &scenario) == 1) {
         exit(1);
       }
-      
       char * dot_output = scenario_to_dot(&scenario);
       if (dot_output != NULL) {
         printf("%s", dot_output);

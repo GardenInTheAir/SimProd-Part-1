@@ -111,6 +111,40 @@ function no_stderr {
     assert_line --partial "ERROR SUMMARY: 0 errors"
 }
 
+# Valgrind with sub-command "-t"
+# ------------------------------
+
+@test "valgrind simprod sub-command '-t' with target plan fails" {
+    run valgrind --leak-check=full ./simprod plan ../examples/scenario.json -t
+    assert_failure
+}
+
+@test "valgrind simprod sub-command '-t' alone succeeds and all heap blocks were freed" {
+    run valgrind --leak-check=full ./simprod scenario ../examples/scenario.json -t
+    assert_equal $status 0
+    assert_line --partial "All heap blocks were freed"
+}
+
+@test "valgrind simprod sub-command '-t' with option 'json' succeeds and all heap blocks were freed" {
+    run valgrind --leak-check=full ./simprod scenario ../examples/scenario.json -t json
+    assert_equal $status 0
+    assert_line --partial "All heap blocks were freed"
+}
+
+@test "valgrind simprod sub-command '-t' with option 'dot' succeeds and all heap blocks were freed" {
+    run valgrind --leak-check=full ./simprod scenario ../examples/scenario.json -t dot
+    assert_equal $status 0
+    assert_line --partial "All heap blocks were freed"
+}
+
+# Valgrind with sub-command "-t" with wrong execution
+# ------------------------------
+
+@test "valgrind simprod sub-command '-t' with more than one option fails" {
+    run valgrind --leak-check=full ./simprod scenario ../examples/scenario.json -t opt1 opt2
+    assert_failure
+}
+
 # Valgrind targets with wrong arguments
 # -------------------------------------
 
